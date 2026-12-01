@@ -24,6 +24,7 @@
 - `excludeRoutes` matched any path starting with the same characters: `'/'` opened the whole site and `'/api/health'` also `/api/healthz-admin`. Routes now match whole path segments. The built-in `/__nuxt` exclusion is narrowed to `/__nuxt_error`, so `/__nuxt_island` (server components) is no longer open.
 - Pages served to a visitor with a bypass had no `Cache-Control`, so a CDN could cache an admin's page and serve it to everyone. They now get `private, no-store`.
 - Running `npx maintenance-setup` again ignored the answers but wrote a new PIN and secret, logging every admin out. It now stops when the module is already configured. It also runs with piped input; it only refuses in CI.
+- The wizard broke `nuxt.config.ts` on a text ending in `\`, applied `$&` in a PIN as a replacement pattern, and left `.env` values unquoted (a `#` started a comment). Values are now written as JSON strings.
 
 ### Docs
 

@@ -63,7 +63,7 @@ console.log('\n@jettaz/nuxt-maintenance-mode setup\n')
 
 const randomPin = String(randomInt(100000, 1000000))
 
-// The rate limit is per server instance, so short PINs are guessable on serverless hosts.
+// The rate limit is best effort (see README), so the PIN itself must be hard to guess.
 let pin
 while (true) {
   pin = (await question(`Pincode, min. 6 characters [${randomPin}]: `)).trim() || randomPin
@@ -81,14 +81,13 @@ rl.close()
 const secret = randomBytes(32).toString('hex')
 
 // ── 4. Update nuxt.config.ts ────────────────────────────
-const escape = (str) => str.replace(/'/g, "\\'")
-
+// JSON strings are valid TypeScript strings, with every quote and backslash escaped.
 const moduleConfig = `['@jettaz/nuxt-maintenance-mode', {
-    route: '${escape(route)}',
-    title: '${escape(title)}',
-    message: '${escape(message)}',
-    buttonText: '${escape(buttonText)}',
-    errorMessage: '${escape(errorMessage)}',
+    route: ${JSON.stringify(route)},
+    title: ${JSON.stringify(title)},
+    message: ${JSON.stringify(message)},
+    buttonText: ${JSON.stringify(buttonText)},
+    errorMessage: ${JSON.stringify(errorMessage)},
   }]`
 
 const insertPos = nuxtConfig.indexOf(modulesMatch[0]) + modulesMatch[0].length
@@ -101,12 +100,14 @@ const envPath = join(cwd, '.env')
 let envContent = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
 
 const setEnvVar = (content, key, value) => {
+  // Quoted, so a '#' is not read as a comment; a replacer function, so '$&' in a PIN stays literal.
+  const line = `${key}=${JSON.stringify(value)}`
   const regex = new RegExp(`^${key}=.*$`, 'm')
   if (regex.test(content)) {
-    return content.replace(regex, `${key}=${value}`)
+    return content.replace(regex, () => line)
   }
   const separator = content.length > 0 && !content.endsWith('\n') ? '\n' : ''
-  return content + separator + `${key}=${value}\n`
+  return content + separator + `${line}\n`
 }
 
 envContent = setEnvVar(envContent, 'NUXT_MAINTENANCE_MODE_PIN', pin)

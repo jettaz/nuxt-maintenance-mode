@@ -42,4 +42,15 @@ describe('maintenance-setup', () => {
     expect(second.output).toContain('Nothing changed')
     expect(readFileSync(join(dir, '.env'), 'utf8')).toBe(env)
   })
+
+  it('writes special characters literally into nuxt.config.ts and .env', async () => {
+    const dir = project()
+    writeFileSync(join(dir, '.env'), 'NUXT_MAINTENANCE_MODE_PIN=old\n')
+    const title = "It's back \\"
+    const pin = '12$&#456'
+    expect((await runWizard(dir, [pin, '', title])).code).toBe(0)
+
+    expect(readFileSync(join(dir, 'nuxt.config.ts'), 'utf8')).toContain(`title: ${JSON.stringify(title)},`)
+    expect(readFileSync(join(dir, '.env'), 'utf8')).toContain(`NUXT_MAINTENANCE_MODE_PIN=${JSON.stringify(pin)}\n`)
+  })
 })
