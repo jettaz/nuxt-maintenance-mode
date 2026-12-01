@@ -6,7 +6,7 @@ export interface UseMaintenanceMode {
   bypassed: Ref<boolean>
   /** `true` for a correct PIN, `false` for a wrong one (422). Throws on 429 and other errors. */
   verifyPin: (pin: string) => Promise<boolean>
-  /** Full reload to `/`, so startup requests are retried with the new cookie. */
+  /** Full reload to the app's home (`app.baseURL`), so startup requests are retried with the new cookie. */
   unlock: () => void
 }
 
@@ -25,7 +25,7 @@ export function useMaintenanceMode(): UseMaintenanceMode {
   }
 
   function unlock() {
-    window.location.replace('/')
+    window.location.replace(config.app.baseURL)
   }
 
   return {

@@ -32,6 +32,7 @@
 - The setup wizard no longer requires 6 characters: PIN length is your choice. It accepts letters, digits and `! @ # $ % ^ & * ( ) - _ = +`, refuses PINs Nuxt would read differently from `.env` (`1e5` becomes `100000`, `null` becomes empty), and escapes `$` so Nuxt does not expand it.
 - The wizard always copied the page to `app/pages/maintenance.vue`. In a project without `app/` that made Nuxt use `app/` as source dir and ignore every root page; with another route the copy was never used. It now copies to `pages/` or `app/pages/`, named after the route.
 - Prerendered pages used `enabled` from the build: switching maintenance on via env did not redirect them, switching it off kept redirecting. `GET /api/_maintenance/status` now also returns `enabled`, and prerendered pages follow it.
+- With an `app.baseURL` other than `/`, the server middleware compared full paths: the PIN request got a `503` and redirects left the base. Paths are now relative to the base, redirects and `unlock()` stay inside it.
 - The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs

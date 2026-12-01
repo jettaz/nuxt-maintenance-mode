@@ -214,7 +214,7 @@ const { enabled, bypassed, verifyPin, unlock } = useMaintenanceMode()
 | `enabled` | `boolean` | Whether maintenance mode is active |
 | `bypassed` | `Ref<boolean>` | Whether the current user has bypassed maintenance (valid cookie or allowed IP) |
 | `verifyPin` | `(pin: string) => Promise<boolean>` | `true` for a correct PIN, `false` for a wrong one; throws on `429` and other errors |
-| `unlock` | `() => void` | Reloads to `/`, so the server sees the new cookie |
+| `unlock` | `() => void` | Reloads to the app's home (`app.baseURL`), so the server sees the new cookie |
 
 Example — skip your auth middleware for bypassed users:
 

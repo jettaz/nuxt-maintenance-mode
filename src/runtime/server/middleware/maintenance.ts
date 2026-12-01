@@ -1,4 +1,4 @@
-import { defineEventHandler, getRequestURL, getRequestHeader, sendRedirect, setResponseHeader, setResponseStatus } from 'h3'
+import { defineEventHandler, getRequestHeader, sendRedirect, setResponseHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { hasValidBypass } from '../utils/bypass'
 import { isExcluded } from '../../excluded'
@@ -7,13 +7,15 @@ export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
 
   const mm = config.public.maintenanceMode as Record<string, unknown>
-  const url = getRequestURL(event)
+  // Nitro mounts middleware at app.baseURL, so event.path is already relative to it; redirects need it back.
+  const pathname = event.path.split('?')[0] || '/'
+  const withBase = (path: string) => config.app.baseURL.replace(/\/$/, '') + path
   const route = mm.route as string
   const excludeRoutes = (mm.excludeRoutes as string[]) || []
 
   if (!mm.enabled) {
-    if (url.pathname === route) {
-      return sendRedirect(event, '/', 302)
+    if (pathname === route) {
+      return sendRedirect(event, withBase('/'), 302)
     }
     return
   }
@@ -24,11 +26,11 @@ export default defineEventHandler((event) => {
   }
 
   // Not all of '/__nuxt': '/__nuxt_island' renders server components.
-  if (isExcluded(url.pathname, ['/api/_maintenance', '/_nuxt', '/__nuxt_error', ...excludeRoutes])) {
+  if (isExcluded(pathname, ['/api/_maintenance', '/_nuxt', '/__nuxt_error', ...excludeRoutes])) {
     return
   }
 
-  if (url.pathname === route) return
+  if (pathname === route) return
   if (hasValidBypass(event)) {
     // An admin's page must not land in a shared (CDN) cache and reach the public during maintenance.
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -41,7 +43,7 @@ export default defineEventHandler((event) => {
 
   setResponseHeader(event, 'Cache-Control', 'no-store, no-cache, must-revalidate')
   if (isNavigationRequest) {
-    return sendRedirect(event, route, 302)
+    return sendRedirect(event, withBase(route), 302)
   }
 
   setResponseHeader(event, 'Retry-After', 60)
