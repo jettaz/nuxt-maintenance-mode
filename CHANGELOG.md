@@ -43,7 +43,7 @@
 
 ### Removed
 
-- The Tailwind variant of the built-in page and its Tailwind detection. The scoped-CSS page works in every project; copy it to `app/pages/maintenance.vue` to style it yourself.
+- The Tailwind variant of the built-in page and its Tailwind detection. The scoped-CSS page works in every project; copy it into your pages folder (`app/pages/` or `pages/`, named after your route) to style it yourself.
 - The `postinstall` script. npm 7+ runs it without a terminal, so the wizard never started; with `--foreground-scripts` it could rewrite `package.json` and run a nested `npm install`. Run `npx maintenance-setup` after installing. The wizard no longer installs the package itself.
 - The inline redirect script in the HTML (`render:html` plugin). The route middleware redirects on prerendered pages after hydration. Prerendered pages and `public/` were never protected by the server; the README now says so, and that `nuxi generate` is not supported.
 

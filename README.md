@@ -140,7 +140,7 @@ Set a persistent `NUXT_MAINTENANCE_MODE_SECRET` so bypass cookies remain valid a
 
 ## Custom maintenance page
 
-Create `app/pages/maintenance.vue` (or the file matching your `route`) and it replaces the built-in page. Use `verifyPin()` and `unlock()` so you don't need to know the API route:
+Create a page for your `route` in your existing pages folder (`app/pages/maintenance.vue` when the project has an `app/` folder, otherwise `pages/maintenance.vue`) and it replaces the built-in page. Don't create an `app/` folder just for this: Nuxt then uses it as source folder and ignores your root `pages/` and `app.vue`. Use `verifyPin()` and `unlock()` so you don't need to know the API route:
 
 ```vue
 <script setup lang="ts">
