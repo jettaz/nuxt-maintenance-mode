@@ -34,6 +34,7 @@
 - Prerendered pages used `enabled` from the build: switching maintenance on via env did not redirect them, switching it off kept redirecting. `GET /api/_maintenance/status` now also returns `enabled`, and prerendered pages follow it.
 - With an `app.baseURL` other than `/`, the server middleware compared full paths: the PIN request got a `503` and redirects left the base. Paths are now relative to the base, redirects and `unlock()` stay inside it.
 - A `route` without a leading slash (`'onderhoud'`, also from the wizard) was an invalid vue-router path and made every page a 500. The module and the wizard now always add the slash.
+- `@nuxt/kit` was only a dev dependency although the module imports it; with Yarn PnP or pnpm without hoisting the module did not load. It is now a dependency.
 - The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs
