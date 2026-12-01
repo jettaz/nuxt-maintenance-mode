@@ -18,3 +18,13 @@ export function isAllowedIP(event: H3Event): boolean {
   const { allowedIPs } = useRuntimeConfig().public.maintenanceMode as { allowedIPs?: string[] }
   return !!allowedIPs?.length && allowedIPs.includes(getClientIP(event))
 }
+
+// One IPv6 connection gets a whole /64, so rate limiting per full address is trivial to rotate around.
+export function rateLimitSubject(ip: string): string {
+  if (!ip.includes(':')) return ip
+  const [head = '', tail = ''] = ip.split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const groups = ip.includes('::') ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left
+  return `${groups.slice(0, 4).join(':')}::/64`
+}

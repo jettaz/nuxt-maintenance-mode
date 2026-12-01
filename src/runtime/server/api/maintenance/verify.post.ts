@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { defineEventHandler, readBody, createError, setCookie } from 'h3'
 import { useStorage } from 'nitropack/runtime'
 import { useRuntimeConfig } from '#imports'
-import { getClientIP } from '../../utils/client-ip'
+import { getClientIP, rateLimitSubject } from '../../utils/client-ip'
 import { bypassToken } from '../../utils/bypass'
 
 const MAX_ATTEMPTS = 5
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   // Mount `maintenance-mode` in `nitro.storage` (Cloudflare KV, Redis) to share counters across instances.
   // shortcut: without a mount this is Nitro's memory storage (per instance, no TTL: one small entry per IP until restart); mount a driver with TTL in production.
   const storage = useStorage<Attempts>('maintenance-mode')
-  const key = `attempts:${encodeURIComponent(getClientIP(event))}`
+  const key = `attempts:${encodeURIComponent(rateLimitSubject(getClientIP(event)))}`
   const now = Date.now()
 
   const entry = await storage.getItem(key)

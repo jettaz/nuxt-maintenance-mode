@@ -85,7 +85,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Cloudflare KV is eventually consistent, so the limit is best effort there. For a hard limit, add a Cloudflare WAF rate limiting rule on `POST /api/_maintenance/verify` (it works with or without KV).
+IPv6 visitors are counted per /64, because one connection gets a whole /64 to rotate through. The limit is best effort with every driver: reading and then writing the counter is not atomic, so parallel requests can slip past it, and Cloudflare KV is also eventually consistent. A long PIN and a rate limiting rule at your proxy are the real brake, e.g. a Cloudflare WAF rule on `POST /api/_maintenance/verify` (works with or without KV).
 
 ### Bypass cookie
 
