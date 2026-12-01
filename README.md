@@ -89,7 +89,7 @@ IPv6 visitors are counted per /64, because one connection gets a whole /64 to ro
 
 ### Bypass cookie
 
-After a correct PIN, the module sets `maintenance_bypass`: a signed access cookie (`httpOnly`, `secure`, `sameSite=lax`, 7 days). Only `nuxi dev` sets it without `secure`, so a production build needs HTTPS (browsers also accept `secure` cookies on `http://localhost`).
+After a correct PIN, the module sets `maintenance_bypass`: a signed access cookie (`httpOnly`, `secure`, `sameSite=lax`, 7 days). The expiry and the PIN are signed into it, so the server also rejects it after 7 days, and changing the PIN revokes every existing cookie. Only `nuxi dev` sets it without `secure`, so a production build needs HTTPS (browsers also accept `secure` cookies on `http://localhost`).
 
 Pages and middleware only trust the `maintenance-bypassed` state, which the server sets after checking this cookie. Prerendered or cached HTML has no per-visitor state; the route middleware then asks `GET /api/_maintenance/status` once per page load. Before 1.3.1 the module also set a readable `maintenance_bypass_hint` cookie; it is now ignored and cleared. In your own page, use `useMaintenanceMode().bypassed`, not a cookie.
 

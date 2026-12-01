@@ -3,18 +3,26 @@ import { getCookie, type H3Event } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { isAllowedIP } from './client-ip'
 
-export function bypassToken(secret: string): string {
-  return createHmac('sha256', secret).update('maintenance_bypass').digest('hex')
+export const BYPASS_MAX_AGE = 60 * 60 * 24 * 7
+
+// The PIN is signed in, so changing it revokes every cookie; the expiry is signed in, so a copied cookie stops working.
+function sign(secret: string, pin: string, expiresAt: string): string {
+  return createHmac('sha256', secret).update(`maintenance_bypass:${expiresAt}:${pin}`).digest('hex')
 }
 
-/** A valid signed `maintenance_bypass` cookie, or an allowed IP. */
+export function bypassToken(secret: string, pin: string, now = Date.now()): string {
+  const expiresAt = String(Math.floor(now / 1000) + BYPASS_MAX_AGE)
+  return `${expiresAt}.${sign(secret, pin, expiresAt)}`
+}
+
+/** A valid, unexpired signed `maintenance_bypass` cookie, or an allowed IP. */
 export function hasValidBypass(event: H3Event): boolean {
   if (isAllowedIP(event)) return true
-  const { secret } = useRuntimeConfig().maintenanceMode as { secret?: string }
-  const token = getCookie(event, 'maintenance_bypass')
-  if (!token || !secret) return false
+  const { secret, pin } = useRuntimeConfig().maintenanceMode as { secret?: string, pin?: string }
+  const [expiresAt = '', mac = ''] = getCookie(event, 'maintenance_bypass')?.split('.') ?? []
+  if (!secret || !pin || !(Number(expiresAt) > Date.now() / 1000)) return false
   const encoder = new TextEncoder()
-  const tokenBytes = encoder.encode(token)
-  const expectedBytes = encoder.encode(bypassToken(secret))
-  return tokenBytes.length === expectedBytes.length && timingSafeEqual(tokenBytes, expectedBytes)
+  const macBytes = encoder.encode(mac)
+  const expectedBytes = encoder.encode(sign(secret, String(pin), expiresAt))
+  return macBytes.length === expectedBytes.length && timingSafeEqual(macBytes, expectedBytes)
 }

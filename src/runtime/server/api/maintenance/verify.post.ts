@@ -3,7 +3,7 @@ import { defineEventHandler, readBody, createError, setCookie } from 'h3'
 import { useStorage } from 'nitropack/runtime'
 import { useRuntimeConfig } from '#imports'
 import { getClientIP, rateLimitSubject } from '../../utils/client-ip'
-import { bypassToken } from '../../utils/bypass'
+import { BYPASS_MAX_AGE, bypassToken } from '../../utils/bypass'
 
 const MAX_ATTEMPTS = 5
 const WINDOW_MS = 60_000
@@ -46,13 +46,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 422, message: 'Invalid PIN' })
   }
 
-  setCookie(event, 'maintenance_bypass', bypassToken(secret), {
+  setCookie(event, 'maintenance_bypass', bypassToken(secret, String(mm.pin)), {
     httpOnly: true,
     // Plain HTTP only in `nuxi dev`, so local development keeps working.
     secure: !import.meta.dev,
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: BYPASS_MAX_AGE,
   })
 
   // A failed reset only leaves the counter to expire; the PIN was correct.

@@ -16,6 +16,7 @@
 - On Cloudflare Workers without `ipHeader`, all visitors shared one PIN counter (`unknown`), so one person could lock out every admin. The module now reads `cf-connecting-ip` there.
 - `trustProxy` took the leftmost `X-Forwarded-For` address, which the visitor chooses behind nginx or a load balancer that appends to the header. It now takes the rightmost.
 - The PIN rate limit counted IPv6 per full address; one connection could rotate through its /64 for unlimited attempts. It now counts per /64.
+- The bypass cookie never expired on the server and survived a PIN change. It now carries a signed expiry (7 days) and is signed with the PIN, so changing the PIN revokes every cookie. Existing cookies are invalid after the upgrade; enter the PIN again.
 
 ### Removed
 
