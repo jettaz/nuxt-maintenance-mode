@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- The built-in maintenance page answered `500` (`useMaintenanceMode is not defined`) when the module was installed from npm: Nuxt does not auto-import inside `node_modules`. The page now imports everything explicitly.
 - `allowedIPs` never matched IPv4 visitors on a plain Node server: the dual-stack socket reports them as `::ffff:1.2.3.4`.
 - On Cloudflare, Netlify and Vercel without `ipHeader`, all visitors shared one PIN counter, so one person could lock out every admin. The module now picks the host's own client-IP header from the Nitro preset at build time (`cf-connecting-ip`, `x-nf-client-connection-ip`, `x-real-ip`), unless you set `ipHeader` or `trustProxy`.
 - `trustProxy` took the leftmost `X-Forwarded-For` address, which the visitor chooses behind nginx or a load balancer that appends to the header. It now takes the rightmost.
@@ -30,7 +31,11 @@
 - Running `npx maintenance-setup` again ignored the answers but wrote a new PIN and secret, logging every admin out. It now stops when the module is already configured. It also runs with piped input; it only refuses in CI.
 - The wizard broke `nuxt.config.ts` on a text ending in `\`, applied `$&` in a PIN as a replacement pattern, and left `.env` values unquoted (a `#` started a comment). Values are now written as JSON strings.
 - The setup wizard no longer requires 6 characters: PIN length is your choice. It accepts letters, digits and `! @ # $ % ^ & * ( ) - _ = +`, refuses PINs Nuxt would read differently from `.env` (`1e5` becomes `100000`, `null` becomes empty), and escapes `$` so Nuxt does not expand it.
-- The wizard always copied the page to `app/pages/maintenance.vue`. In a project without `app/` that made Nuxt use `app/` as source dir and ignore every root page; with another route the copy was never used. It now copies to `pages/` or `app/pages/`, named after the route.
+- The wizard always copied the page to `app/pages/maintenance.vue`. In a project without `app/` that made Nuxt use `app/` as source dir and ignore every root page; with another route the copy was never used. The wizard no longer writes a page: the built-in page is served at your route.
+- The wizard stopped after the first question when answers were piped in (`printf ... | npx maintenance-setup`). It now reads piped answers.
+- `route: '/'` left the homepage open to everyone. The module now stops the build with an error, and the wizard asks again.
+- `excludeRoutes` or `allowedIPs` set via env as plain text instead of a JSON array opened the homepage (the text was split into characters, including `/`) or let addresses through that only contain an allowed IP. Such values are now ignored. An empty entry in `excludeRoutes` (`''`) no longer opens every page.
+- Server code read the runtime config once at startup. On Cloudflare, env variables and secrets (PIN, `enabled`) are only available per request, so they could be missed. The config is now read per request.
 - Prerendered pages used `enabled` from the build: switching maintenance on via env did not redirect them, switching it off kept redirecting. `GET /api/_maintenance/status` now also returns `enabled`, and prerendered pages follow it.
 - With an `app.baseURL` other than `/`, the server middleware compared full paths: the PIN request got a `503` and redirects left the base. Paths are now relative to the base, redirects and `unlock()` stay inside it.
 - A `route` without a leading slash (`'onderhoud'`, also from the wizard) was an invalid vue-router path and made every page a 500. The module and the wizard now always add the slash.
@@ -44,10 +49,11 @@
 
 - README: which options env variables can change (not `route`) and the env name of `allowedIPs`; assets are not answered with `503`; examples use 6-digit PINs.
 - Cloudflare needs the `nodejs_compat` flag; without it every PIN check fails with a 500.
+- Routes with a `proxy` route rule are not covered by maintenance mode.
 
 ### Removed
 
-- The Tailwind variant of the built-in page and its Tailwind detection. The scoped-CSS page works in every project; copy it into your pages folder (`app/pages/` or `pages/`, named after your route) to style it yourself.
+- The Tailwind variant of the built-in page and its Tailwind detection. The scoped-CSS page works in every project; to style it yourself, put your own page for the route next to your other pages (see README).
 - The `postinstall` script. npm 7+ runs it without a terminal, so the wizard never started; with `--foreground-scripts` it could rewrite `package.json` and run a nested `npm install`. Run `npx maintenance-setup` after installing. The wizard no longer installs the package itself.
 - The inline redirect script in the HTML (`render:html` plugin). The route middleware redirects on prerendered pages after hydration. Prerendered pages and `public/` were never protected by the server; the README now says so, and that `nuxi generate` is not supported.
 

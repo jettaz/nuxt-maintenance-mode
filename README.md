@@ -29,7 +29,7 @@ npm install @jettaz/nuxt-maintenance-mode
 
 The module signs cookies with `node:crypto`. On Cloudflare Workers or Pages, enable `compatibility_flags = ["nodejs_compat"]`; without it every PIN check fails with a 500. Edge runtimes without Node APIs (such as `vercel-edge`) are not supported.
 
-Then run the setup wizard. It adds the module to `nuxt.config.ts`, writes a PIN and HMAC secret to `.env` and copies a customizable page for your route (to `app/pages/` when the project has an `app/` folder, otherwise `pages/`):
+Then run the setup wizard. It adds the module to `nuxt.config.ts` and writes a PIN and HMAC secret to `.env`. It does not touch your pages: the built-in page is served at your route (see [Custom maintenance page](#custom-maintenance-page) to make your own):
 
 ```bash
 npx maintenance-setup
@@ -42,7 +42,7 @@ npx maintenance-setup
 | `enabled` | `boolean` | `true` | Enable maintenance mode |
 | `pin` | `string` | `''` | PIN code required to bypass |
 | `secret` | `string` | random per build | HMAC secret for cookie signing — set this in your env to keep cookies valid across deploys |
-| `route` | `string` | `'/maintenance'` | Path of the maintenance page |
+| `route` | `string` | `'/maintenance'` | Path of the maintenance page (not `'/'`) |
 | `title` | `string` | `'Under Maintenance'` | Page heading |
 | `message` | `string` | `'Enter the PIN code to gain access.'` | Subheading text |
 | `buttonText` | `string` | `'Access'` | Submit button label |
@@ -109,7 +109,8 @@ Pages and middleware only trust the `maintenance-bypassed` state, which the serv
 The server middleware never sees files that are served as static assets: prerendered routes and everything in `public/`. Nitro serves them before any middleware, and hosts like Cloudflare, Netlify and Vercel serve them from the CDN without calling the server. During maintenance:
 
 - prerendered pages stay readable with curl, crawlers and browsers without JavaScript; only the route middleware in the browser redirects after hydration;
-- files in `public/` stay downloadable.
+- files in `public/` stay downloadable;
+- routes with a `proxy` route rule (e.g. `'/api/**': { proxy: 'https://backend/**' }`) are forwarded before any middleware runs, and Vercel and Netlify turn them into platform rewrites. Block your backend separately during maintenance.
 
 Don't rely on maintenance mode to hide prerendered content. `nuxi generate` (a fully static site) is not supported: there is no server to check the PIN.
 
@@ -134,13 +135,13 @@ NUXT_MAINTENANCE_MODE_PIN=your-pin
 NUXT_MAINTENANCE_MODE_SECRET=your-hmac-secret
 ```
 
-Other options follow Nuxt's runtime config naming: text options and `enabled` are public (`NUXT_PUBLIC_MAINTENANCE_MODE_TITLE`, …), `allowedIPs` is private and takes a JSON array (`NUXT_MAINTENANCE_MODE_ALLOWED_I_PS='["203.0.113.42"]'`). `route` is fixed at build time, because the page is registered then; changing it via env gives a 404 on the maintenance page.
+Other options follow Nuxt's runtime config naming: text options and `enabled` are public (`NUXT_PUBLIC_MAINTENANCE_MODE_TITLE`, …), `allowedIPs` is private. The list options take a JSON array, also for a single value: `NUXT_MAINTENANCE_MODE_ALLOWED_I_PS='["203.0.113.42"]'`, `NUXT_PUBLIC_MAINTENANCE_MODE_EXCLUDE_ROUTES='["/api/health"]'`. A value that is not a JSON array (`203.0.113.42`, `/a,/b`) is ignored, so a typo never opens the site. `route` is fixed at build time, because the page is registered then; changing it via env gives a 404 on the maintenance page.
 
 Set a persistent `NUXT_MAINTENANCE_MODE_SECRET` so bypass cookies remain valid after a new build. If you omit it, every build gets a new random secret and existing cookies are invalidated.
 
 ## Custom maintenance page
 
-Create a page for your `route` in your existing pages folder (`app/pages/maintenance.vue` when the project has an `app/` folder, otherwise `pages/maintenance.vue`) and it replaces the built-in page. Don't create an `app/` folder just for this: Nuxt then uses it as source folder and ignores your root `pages/` and `app.vue`. Use `verifyPin()` and `unlock()` so you don't need to know the API route:
+Create a page for your `route` in the pages folder your project already uses, next to your `index.vue` (e.g. `maintenance.vue` for `/maintenance`), and it replaces the built-in page. Don't create a new `app/` folder for it: Nuxt 4 then treats `app/` as the source folder and ignores your root `pages/` and `app.vue`. Use `verifyPin()` and `unlock()` so you don't need to know the API route:
 
 ```vue
 <script setup lang="ts">
