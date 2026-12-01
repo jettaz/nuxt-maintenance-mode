@@ -163,6 +163,12 @@ describe('maintenance mode', async () => {
     expect(api.status).toBe(503)
   })
 
+  it('does not limit the PIN field to short or numeric PINs', async () => {
+    const html = await (await fetch('/maintenance', { headers: navigationHeaders() })).text()
+    expect(html).not.toContain('maxlength')
+    expect(html).not.toContain('inputmode="numeric"')
+  })
+
   it('does not send allowedIPs to the browser', async () => {
     const html = await (await fetch('/maintenance', { headers: navigationHeaders() })).text()
     expect(html).not.toContain('203.0.113.42')

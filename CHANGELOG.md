@@ -29,6 +29,7 @@
 - Pages served to a visitor with a bypass had no `Cache-Control`, so a CDN could cache an admin's page and serve it to everyone. They now get `private, no-store`.
 - Running `npx maintenance-setup` again ignored the answers but wrote a new PIN and secret, logging every admin out. It now stops when the module is already configured. It also runs with piped input; it only refuses in CI.
 - The wizard broke `nuxt.config.ts` on a text ending in `\`, applied `$&` in a PIN as a replacement pattern, and left `.env` values unquoted (a `#` started a comment). Values are now written as JSON strings.
+- The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs
 
