@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const config: { enabled: unknown } = { enabled: true }
+const config: { enabled: unknown, excludeRoutes?: unknown } = { enabled: true }
 const payload: { prerenderedAt?: number } = {}
 const states = new Map<string, { value: unknown }>()
 vi.mock('#imports', () => ({
   defineNuxtRouteMiddleware: (fn: unknown) => fn,
-  useRuntimeConfig: () => ({ public: { maintenanceMode: { ...config, route: '/maintenance', excludeRoutes: [] } } }),
+  useRuntimeConfig: () => ({ public: { maintenanceMode: { route: '/maintenance', excludeRoutes: [], ...config } } }),
   useNuxtApp: () => ({ payload }),
   useState: (key: string, init: () => unknown) => {
     if (!states.has(key)) states.set(key, { value: init() })
@@ -27,6 +27,7 @@ async function run(path: string) {
 describe('maintenance route middleware on the client', () => {
   beforeEach(() => {
     config.enabled = true
+    delete config.excludeRoutes
     delete payload.prerenderedAt
     states.clear()
     $fetch.mockReset()
@@ -65,6 +66,12 @@ describe('maintenance route middleware on the client', () => {
     config.enabled = false
     expect(await run('/')).toBeUndefined()
     expect($fetch).not.toHaveBeenCalled()
+  })
+
+  it('still redirects the homepage when excludeRoutes arrives from env as text', async () => {
+    config.excludeRoutes = '/api/health'
+    $fetch.mockResolvedValue({ enabled: true, bypassed: false })
+    expect(await run('/')).toEqual({ redirectedTo: '/maintenance' })
   })
 
   it('treats ENABLED=1 from env (the number 1) as on, like the server does', async () => {

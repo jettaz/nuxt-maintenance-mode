@@ -17,4 +17,9 @@ describe('isExcluded', () => {
     expect(isExcluded('/', ['/'])).toBe(true)
     expect(isExcluded('/admin', ['/'])).toBe(false)
   })
+
+  it('ignores routes without a leading slash, such as an empty env value', () => {
+    expect(isExcluded('/admin', [''])).toBe(false)
+    expect(isExcluded('/', [''])).toBe(false)
+  })
 })

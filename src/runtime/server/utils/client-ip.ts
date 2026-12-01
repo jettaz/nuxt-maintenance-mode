@@ -3,7 +3,7 @@ import { useRuntimeConfig } from '#imports'
 
 // Client headers are only trusted when configured: anyone can send X-Forwarded-For.
 export function getClientIP(event: H3Event): string {
-  const { ipHeader, trustProxy } = useRuntimeConfig().maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
+  const { ipHeader, trustProxy } = useRuntimeConfig(event).maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
   // On Cloudflare Workers the socket address is empty; Cloudflare sets cf-connecting-ip itself and visitors cannot override it.
   const header = ipHeader || (event.context.cloudflare ? 'cf-connecting-ip' : '')
   const fromHeader = header
@@ -16,8 +16,9 @@ export function getClientIP(event: H3Event): string {
 
 export function isAllowedIP(event: H3Event): boolean {
   // Private config: the public one is sent to every visitor.
-  const { allowedIPs } = useRuntimeConfig().maintenanceMode as { allowedIPs?: string[] }
-  return !!allowedIPs?.length && allowedIPs.includes(getClientIP(event))
+  const { allowedIPs } = useRuntimeConfig(event).maintenanceMode as { allowedIPs?: unknown }
+  // An env value that is not a JSON array arrives as text, and includes() would then match parts of an address.
+  return Array.isArray(allowedIPs) && allowedIPs.includes(getClientIP(event))
 }
 
 // A /48 is handed out for free (tunnel brokers) and holds 65,536 /64s, so count per /48: one site, one counter.

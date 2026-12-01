@@ -21,6 +21,12 @@ describe('getClientIP', () => {
     expect(isAllowedIP(event('::ffff:203.0.113.42'))).toBe(true)
   })
 
+  it('ignores allowedIPs that arrive from env as text instead of a JSON array', () => {
+    config.maintenanceMode = { allowedIPs: '203.0.113.42' }
+    expect(isAllowedIP(event('203.0.113.4'))).toBe(false)
+    expect(isAllowedIP(event('203.0.113.42'))).toBe(false)
+  })
+
   it('reads cf-connecting-ip on Cloudflare Workers without ipHeader, so visitors do not share one counter', () => {
     expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }, { cloudflare: {} }))).toBe('198.51.100.7')
     expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }))).toBe('unknown')

@@ -11,7 +11,7 @@ const WINDOW_MS = 60_000
 type Attempts = { count: number, resetAt: number }
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
+  const config = useRuntimeConfig(event)
   // The module mounts `attempts-storage` here unless the app mounts its own (KV, Redis).
   const storage = useStorage<Attempts>('maintenance-mode')
   const key = `attempts:${encodeURIComponent(rateLimitSubject(getClientIP(event)))}`

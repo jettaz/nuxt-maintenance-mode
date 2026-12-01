@@ -11,7 +11,8 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   const enabled = useState<boolean>('maintenance-enabled', () => !!mm.enabled)
   const bypassed = useState<boolean>('maintenance-bypassed', () => false)
   const route = mm.route as string
-  const excludeRoutes = (mm.excludeRoutes as string[]) || []
+  // An env value that is not a JSON array arrives as text; spreading it would exclude '/' (its first character).
+  const excludeRoutes = Array.isArray(mm.excludeRoutes) ? mm.excludeRoutes as string[] : []
 
   // Prerendered or cached HTML carries the build's `enabled` and no per-visitor state: ask the server once per page load.
   const prerendered = !import.meta.server && !!useNuxtApp().payload.prerenderedAt

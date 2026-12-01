@@ -4,14 +4,16 @@ import { hasValidBypass } from '../utils/bypass'
 import { isExcluded } from '../../excluded'
 
 export default defineEventHandler((event) => {
-  const config = useRuntimeConfig()
+  // With the event: Nitro then applies env per request; without it Cloudflare secrets set after startup are missed.
+  const config = useRuntimeConfig(event)
 
   const mm = config.public.maintenanceMode as Record<string, unknown>
   // Nitro mounts middleware at app.baseURL, so event.path is already relative to it; redirects need it back.
   const pathname = event.path.split('?')[0] || '/'
   const withBase = (path: string) => config.app.baseURL.replace(/\/$/, '') + path
   const route = mm.route as string
-  const excludeRoutes = (mm.excludeRoutes as string[]) || []
+  // An env value that is not a JSON array arrives as text; spreading it would exclude '/' (its first character).
+  const excludeRoutes = Array.isArray(mm.excludeRoutes) ? mm.excludeRoutes as string[] : []
 
   if (!mm.enabled) {
     if (pathname === route) {

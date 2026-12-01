@@ -18,7 +18,7 @@ export function bypassToken(secret: string, pin: string, now = Date.now()): stri
 /** A valid, unexpired signed `maintenance_bypass` cookie, or an allowed IP. */
 export function hasValidBypass(event: H3Event): boolean {
   if (isAllowedIP(event)) return true
-  const { secret, pin: rawPin } = useRuntimeConfig().maintenanceMode as { secret?: string, pin?: string | number }
+  const { secret, pin: rawPin } = useRuntimeConfig(event).maintenanceMode as { secret?: string, pin?: string | number }
   // Nuxt reads PIN=0 from env as the number 0: stringify before checking for an empty PIN.
   const pin = String(rawPin ?? '')
   const [expiresAt = '', mac = ''] = getCookie(event, 'maintenance_bypass')?.split('.') ?? []
