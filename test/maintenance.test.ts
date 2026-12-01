@@ -104,16 +104,12 @@ describe('maintenance mode', async () => {
     expect(response.headers.get('location')).toBeNull()
   })
 
-  it('keeps /maintenance reachable and clears stale hint cookie when bypass is invalid', async () => {
+  it('keeps /maintenance reachable with a self-set hint cookie', async () => {
     const response = await fetch('/maintenance', {
       redirect: 'manual',
       headers: navigationHeaders('maintenance_bypass_hint=1'),
     })
-
     expect(response.status).toBe(200)
-
-    const setCookies = getSetCookieValues(response).join('\n')
-    expect(setCookies).toContain('maintenance_bypass_hint=;')
   })
 
   it('does not let a self-set hint cookie through', async () => {

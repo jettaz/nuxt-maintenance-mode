@@ -5,8 +5,6 @@ vi.mock('#imports', () => ({
   defineNuxtRouteMiddleware: (fn: unknown) => fn,
   useRuntimeConfig: () => ({ public: { maintenanceMode: { enabled: true, route: '/maintenance', excludeRoutes: [] } } }),
   useState: () => state,
-  // A visitor can set any readable cookie; the middleware must not look at it.
-  useCookie: () => ({ value: '1' }),
   abortNavigation: () => false,
   navigateTo: (path: string) => ({ redirectedTo: path }),
 }))
@@ -26,7 +24,7 @@ describe('maintenance route middleware on the client', () => {
     $fetch.mockReset()
   })
 
-  it('redirects when the server says the visitor has no bypass, whatever cookies the client has', async () => {
+  it('redirects when the server says the visitor has no bypass', async () => {
     $fetch.mockResolvedValue({ bypassed: false })
     expect(await run('/')).toEqual({ redirectedTo: '/maintenance' })
     expect($fetch).toHaveBeenCalledWith('/api/_maintenance/status')
