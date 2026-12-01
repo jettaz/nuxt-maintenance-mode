@@ -51,7 +51,7 @@ npx maintenance-setup
 | `tooManyAttemptsMessage` | `string` | `'Too many attempts. Try again in a minute.'` | Error shown when rate limited (429) |
 | `placeholder` | `string` | `'PIN code'` | Input placeholder |
 | `allowedIPs` | `string[]` | `[]` | IPs that always bypass maintenance mode |
-| `excludeRoutes` | `string[]` | `[]` | Routes that are never redirected |
+| `excludeRoutes` | `string[]` | `[]` | Routes that are never redirected, including the paths below them (`'/api/health'` also covers `/api/health/db`, not `/api/healthz`; `'/'` is only the homepage) |
 | `trustProxy` | `boolean` | `false` | Read the client IP from the rightmost `X-Forwarded-For` entry |
 | `ipHeader` | `string` | `''` | Read the client IP from this header, e.g. `'cf-connecting-ip'` (Cloudflare) or `'x-nf-client-connection-ip'` (Netlify) |
 

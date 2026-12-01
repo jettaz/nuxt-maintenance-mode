@@ -9,5 +9,7 @@ const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
 ]
 
 export function isExcluded(path: string, excludeRoutes: string[] = []): boolean {
-  return [...DEFAULT_PUBLIC_EXCLUDED_PREFIXES, ...excludeRoutes].some((r) => path === r || path.startsWith(r))
+  // Match whole path segments: '/api/health' must not open '/api/healthz-admin', and '/' only means the homepage.
+  return [...DEFAULT_PUBLIC_EXCLUDED_PREFIXES, ...excludeRoutes].some((r) =>
+    path === r || (r !== '/' && path.startsWith(r.endsWith('/') ? r : `${r}/`)))
 }

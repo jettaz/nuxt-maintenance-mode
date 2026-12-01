@@ -88,6 +88,11 @@ describe('maintenance mode', async () => {
     expect(response.headers.get('content-type')).toContain('application/json')
   })
 
+  it('does not serve server-component islands without bypass', async () => {
+    const response = await fetch('/__nuxt_island/Anything.json', { headers: { accept: 'application/json' } })
+    expect(response.status).toBe(503)
+  })
+
   it('does not redirect /_i18n requests without bypass', async () => {
     const response = await fetch('/_i18n/x/nl/messages.json', {
       redirect: 'manual',

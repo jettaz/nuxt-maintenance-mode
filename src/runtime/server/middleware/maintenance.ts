@@ -23,12 +23,8 @@ export default defineEventHandler((event) => {
     return
   }
 
-  if (
-    url.pathname.startsWith('/api/_maintenance') ||
-    url.pathname.startsWith('/_nuxt') ||
-    url.pathname.startsWith('/__nuxt') ||
-    isExcluded(url.pathname, excludeRoutes)
-  ) {
+  // Not all of '/__nuxt': '/__nuxt_island' renders server components.
+  if (isExcluded(url.pathname, ['/api/_maintenance', '/_nuxt', '/__nuxt_error', ...excludeRoutes])) {
     return
   }
 

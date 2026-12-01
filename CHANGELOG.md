@@ -17,6 +17,7 @@
 - `trustProxy` took the leftmost `X-Forwarded-For` address, which the visitor chooses behind nginx or a load balancer that appends to the header. It now takes the rightmost.
 - The PIN rate limit counted IPv6 per full address; one connection could rotate through its /64 for unlimited attempts. It now counts per /64.
 - The bypass cookie never expired on the server and survived a PIN change. It now carries a signed expiry (7 days) and is signed with the PIN, so changing the PIN revokes every cookie. Existing cookies are invalid after the upgrade; enter the PIN again.
+- `excludeRoutes` matched any path starting with the same characters: `'/'` opened the whole site and `'/api/health'` also `/api/healthz-admin`. Routes now match whole path segments. The built-in `/__nuxt` exclusion is narrowed to `/__nuxt_error`, so `/__nuxt_island` (server components) is no longer open.
 
 ### Removed
 
