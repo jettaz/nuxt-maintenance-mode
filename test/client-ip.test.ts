@@ -1,0 +1,23 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { H3Event } from 'h3'
+import { getClientIP, isAllowedIP } from '../src/runtime/server/utils/client-ip'
+
+const config = { maintenanceMode: {} as Record<string, unknown>, public: { maintenanceMode: {} as Record<string, unknown> } }
+vi.mock('#imports', () => ({ useRuntimeConfig: () => config }))
+
+function event(remoteAddress: string, headers: Record<string, string> = {}, context: Record<string, unknown> = {}): H3Event {
+  return { context, node: { req: { headers, socket: { remoteAddress } } } } as unknown as H3Event
+}
+
+describe('getClientIP', () => {
+  beforeEach(() => {
+    config.maintenanceMode = {}
+    config.public.maintenanceMode = {}
+  })
+
+  it('matches allowedIPs for an IPv4 visitor on a dual-stack socket', () => {
+    config.public.maintenanceMode = { allowedIPs: ['203.0.113.42'] }
+    expect(getClientIP(event('::ffff:203.0.113.42'))).toBe('203.0.113.42')
+    expect(isAllowedIP(event('::ffff:203.0.113.42'))).toBe(true)
+  })
+})

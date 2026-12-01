@@ -10,6 +10,10 @@
 - `maintenance_bypass` is now `secure` (except in `nuxt dev`). A production build served over plain HTTP on a host other than localhost no longer keeps the bypass.
 - PIN attempts are counted in the Nitro storage mount `maintenance-mode` instead of an in-memory `Map`, so the limit holds across instances when you mount Cloudflare KV or Redis (see README). Without a mount it stays per instance, as before. A failing storage write answers `429` (fail closed).
 
+### Fixed
+
+- `allowedIPs` never matched IPv4 visitors on a plain Node server: the dual-stack socket reports them as `::ffff:1.2.3.4`.
+
 ### Removed
 
 - The inline redirect script in the HTML (`render:html` plugin). The route middleware covers prerendered pages on hydration.

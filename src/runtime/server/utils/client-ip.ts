@@ -5,7 +5,8 @@ import { useRuntimeConfig } from '#imports'
 export function getClientIP(event: H3Event): string {
   const { ipHeader, trustProxy } = useRuntimeConfig().maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
   const fromHeader = ipHeader ? getRequestHeader(event, ipHeader)?.split(',')[0]?.trim() : ''
-  return fromHeader || getRequestIP(event, { xForwardedFor: !!trustProxy }) || 'unknown'
+  // Dual-stack listeners report IPv4 visitors as ::ffff:1.2.3.4.
+  return (fromHeader || getRequestIP(event, { xForwardedFor: !!trustProxy }) || 'unknown').replace(/^::ffff:/, '')
 }
 
 export function isAllowedIP(event: H3Event): boolean {
