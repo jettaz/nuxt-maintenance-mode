@@ -30,6 +30,7 @@
 
 ### Removed
 
+- The `postinstall` script. npm 7+ runs it without a terminal, so the wizard never started; with `--foreground-scripts` it could rewrite `package.json` and run a nested `npm install`. Run `npx maintenance-setup` after installing. The wizard no longer installs the package itself.
 - The inline redirect script in the HTML (`render:html` plugin). The route middleware redirects on prerendered pages after hydration. Prerendered pages and `public/` were never protected by the server; the README now says so, and that `nuxi generate` is not supported.
 
 ### Upgrading

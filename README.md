@@ -30,9 +30,7 @@ npm install @jettaz/nuxt-maintenance-mode
 
 The module signs cookies with `node:crypto`. On Cloudflare Workers or Pages, enable `compatibility_flags = ["nodejs_compat"]`; without it every PIN check fails with a 500. Edge runtimes without Node APIs (such as `vercel-edge`) are not supported.
 
-The setup wizard starts automatically. It updates `nuxt.config.ts` and creates a `.env` with a PIN and HMAC secret.
-
-To run the wizard manually at any time:
+Then run the setup wizard. It adds the module to `nuxt.config.ts`, writes a PIN and HMAC secret to `.env` and copies a customizable `app/pages/maintenance.vue`:
 
 ```bash
 npx maintenance-setup

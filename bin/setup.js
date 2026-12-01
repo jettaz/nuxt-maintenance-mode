@@ -3,24 +3,19 @@
 import { createInterface } from 'node:readline'
 import { randomBytes, randomInt } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs'
-import { join, relative, dirname } from 'node:path'
+import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { execSync } from 'node:child_process'
 
 // ── 1. Environment checks ───────────────────────────────
-const isPostinstall = process.argv.includes('--postinstall')
-
 if (!process.stdout.isTTY || process.env.CI) {
-  if (isPostinstall) process.exit(0)
   console.error('Error: This setup script requires an interactive terminal.')
   process.exit(1)
 }
 
-const cwd = (isPostinstall && process.env.INIT_CWD) ? process.env.INIT_CWD : process.cwd()
+const cwd = process.cwd()
 const nuxtConfigPath = join(cwd, 'nuxt.config.ts')
 
 if (!existsSync(nuxtConfigPath)) {
-  if (isPostinstall) process.exit(0)
   console.error('Error: nuxt.config.ts not found in current directory.')
   process.exit(1)
 }
@@ -35,21 +30,13 @@ if (!existsSync(projectPkgPath)) {
 
 const projectPkg = JSON.parse(readFileSync(projectPkgPath, 'utf8'))
 const packageDir = dirname(dirname(fileURLToPath(import.meta.url)))
-const alreadyInstalled =
+const installed =
   projectPkg.dependencies?.['@jettaz/nuxt-maintenance-mode'] !== undefined ||
   projectPkg.devDependencies?.['@jettaz/nuxt-maintenance-mode'] !== undefined
 
-// ── 3. Package installation ─────────────────────────────
-if (!alreadyInstalled) {
-  const relPath = relative(cwd, packageDir)
-  projectPkg.dependencies = projectPkg.dependencies ?? {}
-  projectPkg.dependencies['@jettaz/nuxt-maintenance-mode'] = `file:${relPath}`
-  writeFileSync(projectPkgPath, JSON.stringify(projectPkg, null, 2) + '\n')
-  console.log('Installing @jettaz/nuxt-maintenance-mode...')
-  execSync('npm install', { cwd, stdio: 'inherit' })
-  console.log('✓ @jettaz/nuxt-maintenance-mode installed')
-} else {
-  console.log('✓ @jettaz/nuxt-maintenance-mode already installed')
+if (!installed) {
+  console.error('Error: install the module first: npm install @jettaz/nuxt-maintenance-mode')
+  process.exit(1)
 }
 
 // ── 4. Interactive prompts ──────────────────────────────
@@ -86,7 +73,6 @@ const alreadyConfigured =
   nuxtConfig.includes('"@jettaz/nuxt-maintenance-mode"')
 
 if (alreadyConfigured) {
-  if (isPostinstall) process.exit(0)
   console.log('✓ @jettaz/nuxt-maintenance-mode already configured in nuxt.config.ts')
 }
 
