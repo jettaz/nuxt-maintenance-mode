@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -64,5 +64,17 @@ describe('maintenance-setup', () => {
     expect(run.output).toContain('Nuxt would read this PIN as "100000"')
     expect(run.output).toContain('Nuxt would read this PIN as ""')
     expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('NUXT_MAINTENANCE_MODE_PIN="12"')
+  })
+
+  it('copies the page next to the project\'s own pages, named after the route', async () => {
+    const rootLayout = project()
+    expect((await runWizard(rootLayout, ['', '/onderhoud'])).code).toBe(0)
+    expect(existsSync(join(rootLayout, 'pages/onderhoud.vue'))).toBe(true)
+    expect(existsSync(join(rootLayout, 'app'))).toBe(false)
+
+    const appLayout = project()
+    mkdirSync(join(appLayout, 'app'))
+    expect((await runWizard(appLayout, [])).code).toBe(0)
+    expect(existsSync(join(appLayout, 'app/pages/maintenance.vue'))).toBe(true)
   })
 })

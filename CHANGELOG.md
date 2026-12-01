@@ -30,6 +30,7 @@
 - Running `npx maintenance-setup` again ignored the answers but wrote a new PIN and secret, logging every admin out. It now stops when the module is already configured. It also runs with piped input; it only refuses in CI.
 - The wizard broke `nuxt.config.ts` on a text ending in `\`, applied `$&` in a PIN as a replacement pattern, and left `.env` values unquoted (a `#` started a comment). Values are now written as JSON strings.
 - The setup wizard no longer requires 6 characters: PIN length is your choice. It accepts letters, digits and `! @ # $ % ^ & * ( ) - _ = +`, refuses PINs Nuxt would read differently from `.env` (`1e5` becomes `100000`, `null` becomes empty), and escapes `$` so Nuxt does not expand it.
+- The wizard always copied the page to `app/pages/maintenance.vue`. In a project without `app/` that made Nuxt use `app/` as source dir and ignore every root page; with another route the copy was never used. It now copies to `pages/` or `app/pages/`, named after the route.
 - The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs

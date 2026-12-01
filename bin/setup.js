@@ -136,14 +136,18 @@ envContent = setEnvVar(envContent, 'NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED', 'true
 writeFileSync(envPath, envContent)
 
 // ── 6. Copy template page ───────────────────────────────
-const srcPage = join(packageDir, 'dist/runtime/pages/maintenance.vue')
-const destDir = join(cwd, 'app/pages')
-const destPage = join(destDir, 'maintenance.vue')
+// src/ only exists in this repo (tests); the published package has dist/.
+const srcPage = ['dist', 'src'].map(dir => join(packageDir, dir, 'runtime/pages/maintenance.vue')).find(existsSync)
+// Nuxt 4 only uses app/ as source dir when it exists: creating it would hide a project's root pages/ and app.vue.
+const pagesDir = existsSync(join(cwd, 'app')) ? 'app/pages' : 'pages'
+// Named after the route, or the module registers its own page there and the copy is never used.
+const pageName = route.replace(/^\/+|\/+$/g, '')
+const destPage = `${pagesDir}/${pageName}.vue`
 
-if (!existsSync(destPage) && existsSync(srcPage)) {
-  mkdirSync(destDir, { recursive: true })
-  copyFileSync(srcPage, destPage)
-  console.log('✓ app/pages/maintenance.vue created (customizable)')
+if (pageName && srcPage && !existsSync(join(cwd, destPage))) {
+  mkdirSync(dirname(join(cwd, destPage)), { recursive: true })
+  copyFileSync(srcPage, join(cwd, destPage))
+  console.log(`✓ ${destPage} created (customizable)`)
 }
 
 // ── 7. Summary ──────────────────────────────────────────
