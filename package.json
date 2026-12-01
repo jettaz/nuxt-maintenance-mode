@@ -47,7 +47,7 @@
     "test": "vitest run",
     "typecheck": "nuxi typecheck playground",
     "prepare": "npm run build",
-    "release": "npm run build && npm publish --access public"
+    "release": "npm run dev:prepare && npm run typecheck && npm test && bash test/smoke/local.sh && npm run build && npm publish --access public"
   },
   "dependencies": {
     "@nuxt/kit": "^4.4.2",

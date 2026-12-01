@@ -26,3 +26,7 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # The tests run the source; this installs the packed module like an npm user and checks it over HTTP.
+      - name: Smoke test the packed module
+        run: bash test/smoke/local.sh

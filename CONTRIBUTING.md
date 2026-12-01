@@ -20,6 +20,8 @@ npm run test
 
 The playground at `playground/` is a minimal Nuxt app with the module loaded locally. Use it to test changes.
 
+The playground and tests load the module from `src/`. To check what npm users get, run `bash test/smoke/local.sh`: it packs the module, installs it into `test/smoke/app`, runs it on Node and checks it over HTTP. For a real host, build with `bash test/smoke/build.sh vercel` (or `netlify`, `cloudflare_module`), deploy `test/smoke/app` and run `node test/smoke/check.mjs <url> <pin>`.
+
 ## Pull requests
 
 - Keep changes focused — one thing per PR

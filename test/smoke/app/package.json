@@ -1,0 +1,12 @@
+{
+  "name": "nuxt-maintenance-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxi build"
+  },
+  "dependencies": {
+    "@jettaz/nuxt-maintenance-mode": "file:./package.tgz",
+    "nuxt": "^4.4.2"
+  }
+}

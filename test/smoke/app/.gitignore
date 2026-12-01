@@ -1,0 +1,5 @@
+package.tgz
+package-lock.json
+.vercel
+.netlify
+.wrangler
