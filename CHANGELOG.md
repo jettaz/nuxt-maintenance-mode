@@ -13,6 +13,7 @@
 ### Fixed
 
 - `allowedIPs` never matched IPv4 visitors on a plain Node server: the dual-stack socket reports them as `::ffff:1.2.3.4`.
+- On Cloudflare Workers without `ipHeader`, all visitors shared one PIN counter (`unknown`), so one person could lock out every admin. The module now reads `cf-connecting-ip` there.
 
 ### Removed
 

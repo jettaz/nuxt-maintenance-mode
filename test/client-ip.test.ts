@@ -20,4 +20,9 @@ describe('getClientIP', () => {
     expect(getClientIP(event('::ffff:203.0.113.42'))).toBe('203.0.113.42')
     expect(isAllowedIP(event('::ffff:203.0.113.42'))).toBe(true)
   })
+
+  it('reads cf-connecting-ip on Cloudflare Workers without ipHeader, so visitors do not share one counter', () => {
+    expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }, { cloudflare: {} }))).toBe('198.51.100.7')
+    expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }))).toBe('unknown')
+  })
 })

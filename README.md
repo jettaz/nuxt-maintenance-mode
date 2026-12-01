@@ -62,9 +62,9 @@ The client IP is used for `allowedIPs` and for the PIN rate limit. By default th
 Behind a proxy or CDN the socket address is the proxy's, so:
 
 - `allowedIPs` will not match anyone, and
-- the rate limit counts all visitors together (stricter, not less safe).
+- the rate limit counts all visitors together, so one person sending wrong PINs locks everyone out.
 
-Set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when your proxy overwrites `X-Forwarded-For`. Don't enable either without a proxy in front of the app.
+On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhere, set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when your proxy overwrites `X-Forwarded-For`. Don't enable either without a proxy in front of the app.
 
 ### Rate limit
 

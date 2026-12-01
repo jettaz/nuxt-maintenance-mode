@@ -4,7 +4,9 @@ import { useRuntimeConfig } from '#imports'
 // Client headers are only trusted when configured: anyone can send X-Forwarded-For.
 export function getClientIP(event: H3Event): string {
   const { ipHeader, trustProxy } = useRuntimeConfig().maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
-  const fromHeader = ipHeader ? getRequestHeader(event, ipHeader)?.split(',')[0]?.trim() : ''
+  // On Cloudflare Workers the socket address is empty; Cloudflare sets cf-connecting-ip itself and visitors cannot override it.
+  const header = ipHeader || (event.context.cloudflare ? 'cf-connecting-ip' : '')
+  const fromHeader = header ? getRequestHeader(event, header)?.split(',')[0]?.trim() : ''
   // Dual-stack listeners report IPv4 visitors as ::ffff:1.2.3.4.
   return (fromHeader || getRequestIP(event, { xForwardedFor: !!trustProxy }) || 'unknown').replace(/^::ffff:/, '')
 }
