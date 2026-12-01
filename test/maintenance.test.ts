@@ -1,3 +1,4 @@
+import { createHash, createHmac } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 import { setup, fetch } from '@nuxt/test-utils/e2e'
@@ -127,6 +128,17 @@ describe('maintenance mode', async () => {
     expect(await status('maintenance_bypass_hint=1')).toBe(false)
     expect(await status('maintenance_bypass=forged')).toBe(false)
     expect(await status(toCookieHeader(await verifyByPin()))).toBe(true)
+  })
+
+  it('rejects the cookie that the old PIN-derived default secret produced', async () => {
+    // Before 1.4 the default secret was sha256('maintenance:' + pin), so anyone knowing (or guessing) the PIN could mint it.
+    const oldSecret = createHash('sha256').update('maintenance:1234').digest('hex')
+    const forged = createHmac('sha256', oldSecret).update('maintenance_bypass').digest('hex')
+    const response = await fetch('/', {
+      redirect: 'manual',
+      headers: navigationHeaders(`maintenance_bypass=${forged}`),
+    })
+    expect(response.status).toBe(302)
   })
 
   it('ignores a client-sent x-nitro-prerender header', async () => {

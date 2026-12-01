@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineNuxtModule, addServerHandler, addPlugin, addRouteMiddleware, addImports, extendPages, createResolver, hasNuxtModule } from '@nuxt/kit'
@@ -56,7 +56,8 @@ export default defineNuxtModule<ModuleOptions>({
   },
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
-    const secret = options.secret || createHash('sha256').update(`maintenance:${options.pin}`).digest('hex')
+    // Random per build when unset: a secret derived from the PIN (often '' at build time) is guessable.
+    const secret = options.secret || randomBytes(32).toString('hex')
 
     nuxt.options.runtimeConfig.maintenanceMode = defu(
       nuxt.options.runtimeConfig.maintenanceMode,

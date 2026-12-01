@@ -42,7 +42,7 @@ npx maintenance-setup
 |--------|------|---------|-------------|
 | `enabled` | `boolean` | `true` | Enable maintenance mode |
 | `pin` | `string` | `''` | PIN code required to bypass |
-| `secret` | `string` | auto-generated | HMAC secret for cookie signing — set this in your env to keep cookies valid across restarts |
+| `secret` | `string` | random per build | HMAC secret for cookie signing — set this in your env to keep cookies valid across deploys |
 | `route` | `string` | `'/maintenance'` | Path of the maintenance page |
 | `title` | `string` | `'Under Maintenance'` | Page heading |
 | `message` | `string` | `'Enter the PIN code to gain access.'` | Subheading text |
@@ -114,7 +114,7 @@ NUXT_MAINTENANCE_MODE_PIN=your-pin
 NUXT_MAINTENANCE_MODE_SECRET=your-hmac-secret
 ```
 
-Set a persistent `NUXT_MAINTENANCE_MODE_SECRET` so bypass cookies remain valid when your server restarts. If you omit it, a new secret is generated on every start and existing cookies are invalidated.
+Set a persistent `NUXT_MAINTENANCE_MODE_SECRET` so bypass cookies remain valid after a new build. If you omit it, every build gets a new random secret and existing cookies are invalidated.
 
 ## Custom maintenance page
 

@@ -4,6 +4,7 @@
 
 ### Security
 
+- Without `secret`, the cookie key was derived from the PIN in `nuxt.config` at build time. With the PIN only in env that was `''`, so the same bypass cookie worked on every such site. An unset `secret` is now random per build.
 - Any visitor could skip maintenance mode by sending an `x-nitro-prerender` header. Only the real prerender build skips it now (`import.meta.prerender`).
 - The client trusted the readable `maintenance_bypass_hint` cookie, which anyone can set. The route middleware and built-in pages no longer look at it; only the `maintenance-bypassed` state counts, set by the server after checking the signed cookie. For prerendered or cached HTML the middleware asks the new `GET /api/_maintenance/status` once per page load. The hint cookie is no longer set, and old ones are cleared.
 - `maintenance_bypass` is now `secure` (except in `nuxt dev`). A production build served over plain HTTP on a host other than localhost no longer keeps the bypass.
