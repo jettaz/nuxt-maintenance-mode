@@ -1,9 +1,13 @@
 # Changelog
 
-## 1.3.1 - 2026-12-01
+## 1.4.0 - 2026-12-01
 
-### Breaking (only if you set `allowedIPs` via env)
+### Breaking
 
+- Existing bypass cookies stop working (new format with signed expiry and PIN); admins enter the PIN once more.
+- Without `secret`, cookies are signed with a random secret per build: set `NUXT_MAINTENANCE_MODE_SECRET` to keep them across deploys.
+- The bypass cookie is `secure` outside `nuxt dev`, so production needs HTTPS.
+- No `postinstall` wizard and no Tailwind variant of the built-in page (see Removed).
 - `allowedIPs` moved from the public to the private runtime config, because the public config is sent to every visitor. The env variable is now `NUXT_MAINTENANCE_MODE_ALLOWED_I_PS` (a JSON array) instead of `NUXT_PUBLIC_MAINTENANCE_MODE_ALLOWED_I_PS`.
 
 ### Security
@@ -40,6 +44,7 @@
 ### Upgrading
 
 - Custom maintenance pages that read `maintenance_bypass_hint` should use `useMaintenanceMode().bypassed` instead.
+- On Cloudflare Workers, mount a KV namespace as `maintenance-mode` (README → Rate limit) or add a WAF rate limiting rule.
 
 ## 1.3.0 - 2026-10-21
 
