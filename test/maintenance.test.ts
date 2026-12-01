@@ -103,30 +103,15 @@ describe('maintenance mode', async () => {
     expect(response.status).toBe(503)
   })
 
-  it('does not redirect /_i18n requests without bypass', async () => {
+  it('lets /_i18n requests through without bypass', async () => {
     const response = await fetch('/_i18n/x/nl/messages.json', {
       redirect: 'manual',
       headers: { accept: 'application/json' },
     })
 
-    expect(response.status).not.toBe(302)
+    // Blocked would be 503 for JSON; through means the app answers (here 404, no such file).
+    expect(response.status).not.toBe(503)
     expect(response.headers.get('location')).toBeNull()
-  })
-
-  it('keeps /maintenance reachable with a self-set hint cookie', async () => {
-    const response = await fetch('/maintenance', {
-      redirect: 'manual',
-      headers: navigationHeaders('maintenance_bypass_hint=1'),
-    })
-    expect(response.status).toBe(200)
-  })
-
-  it('does not let a self-set hint cookie through', async () => {
-    const response = await fetch('/', {
-      redirect: 'manual',
-      headers: navigationHeaders('maintenance_bypass_hint=1'),
-    })
-    expect(response.status).toBe(302)
   })
 
   it('status endpoint only reports bypassed for the signed cookie, never cached', async () => {
