@@ -16,7 +16,7 @@ describe('getClientIP', () => {
   })
 
   it('matches allowedIPs for an IPv4 visitor on a dual-stack socket', () => {
-    config.public.maintenanceMode = { allowedIPs: ['203.0.113.42'] }
+    config.maintenanceMode = { allowedIPs: ['203.0.113.42'] }
     expect(getClientIP(event('::ffff:203.0.113.42'))).toBe('203.0.113.42')
     expect(isAllowedIP(event('::ffff:203.0.113.42'))).toBe(true)
   })

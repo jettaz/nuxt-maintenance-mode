@@ -2,6 +2,10 @@
 
 ## 1.3.1 - 2026-12-01
 
+### Breaking (only if you set `allowedIPs` via env)
+
+- `allowedIPs` moved from the public to the private runtime config, because the public config is sent to every visitor. The env variable is now `NUXT_MAINTENANCE_MODE_ALLOWED_I_PS` (a JSON array) instead of `NUXT_PUBLIC_MAINTENANCE_MODE_ALLOWED_I_PS`.
+
 ### Security
 
 - Without `secret`, the cookie key was derived from the PIN in `nuxt.config` at build time. With the PIN only in env that was `''`, so the same bypass cookie worked on every such site. An unset `secret` is now random per build.

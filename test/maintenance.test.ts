@@ -157,6 +157,11 @@ describe('maintenance mode', async () => {
     expect(api.status).toBe(503)
   })
 
+  it('does not send allowedIPs to the browser', async () => {
+    const html = await (await fetch('/maintenance', { headers: navigationHeaders() })).text()
+    expect(html).not.toContain('203.0.113.42')
+  })
+
   it('ignores a spoofed X-Forwarded-For for allowedIPs without trustProxy', async () => {
     const response = await fetch('/', {
       redirect: 'manual',

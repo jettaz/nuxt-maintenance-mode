@@ -25,10 +25,10 @@ export interface ModuleOptions {
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
-    maintenanceMode: Pick<ModuleOptions, 'secret' | 'pin' | 'trustProxy' | 'ipHeader'>
+    maintenanceMode: Pick<ModuleOptions, 'secret' | 'pin' | 'trustProxy' | 'ipHeader' | 'allowedIPs'>
   }
   interface PublicRuntimeConfig {
-    maintenanceMode: Pick<ModuleOptions, 'enabled' | 'route' | 'title' | 'message' | 'buttonText' | 'errorMessage' | 'tooManyAttemptsMessage' | 'placeholder' | 'allowedIPs' | 'excludeRoutes'>
+    maintenanceMode: Pick<ModuleOptions, 'enabled' | 'route' | 'title' | 'message' | 'buttonText' | 'errorMessage' | 'tooManyAttemptsMessage' | 'placeholder' | 'excludeRoutes'>
   }
 }
 
@@ -61,7 +61,7 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.runtimeConfig.maintenanceMode = defu(
       nuxt.options.runtimeConfig.maintenanceMode,
-      { secret, pin: options.pin, trustProxy: options.trustProxy, ipHeader: options.ipHeader }
+      { secret, pin: options.pin, trustProxy: options.trustProxy, ipHeader: options.ipHeader, allowedIPs: options.allowedIPs }
     )
 
     nuxt.options.runtimeConfig.public.maintenanceMode = defu(
@@ -75,7 +75,6 @@ export default defineNuxtModule<ModuleOptions>({
         errorMessage: options.errorMessage,
         tooManyAttemptsMessage: options.tooManyAttemptsMessage,
         placeholder: options.placeholder,
-        allowedIPs: options.allowedIPs,
         excludeRoutes: options.excludeRoutes,
       }
     )

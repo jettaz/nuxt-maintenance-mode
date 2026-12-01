@@ -15,7 +15,8 @@ export function getClientIP(event: H3Event): string {
 }
 
 export function isAllowedIP(event: H3Event): boolean {
-  const { allowedIPs } = useRuntimeConfig().public.maintenanceMode as { allowedIPs?: string[] }
+  // Private config: the public one is sent to every visitor.
+  const { allowedIPs } = useRuntimeConfig().maintenanceMode as { allowedIPs?: string[] }
   return !!allowedIPs?.length && allowedIPs.includes(getClientIP(event))
 }
 
