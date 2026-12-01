@@ -1,15 +1,7 @@
 import { defineEventHandler, getRequestURL, getRequestHeader, sendRedirect, setResponseHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { hasValidBypass } from '../utils/bypass'
-
-const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
-  '/_i18n',
-  '/_ipx',
-  '/__sitemap__',
-  '/robots.txt',
-  '/manifest.json',
-  '/favicon.ico',
-]
+import { isExcluded } from '../../excluded'
 
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
@@ -35,8 +27,7 @@ export default defineEventHandler((event) => {
     url.pathname.startsWith('/api/_maintenance') ||
     url.pathname.startsWith('/_nuxt') ||
     url.pathname.startsWith('/__nuxt') ||
-    DEFAULT_PUBLIC_EXCLUDED_PREFIXES.some((r) => url.pathname === r || url.pathname.startsWith(r)) ||
-    excludeRoutes.some((r) => url.pathname === r || url.pathname.startsWith(r))
+    isExcluded(url.pathname, excludeRoutes)
   ) {
     return
   }

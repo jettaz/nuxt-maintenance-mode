@@ -1,13 +1,5 @@
 import { defineNuxtRouteMiddleware, useState, useRuntimeConfig, abortNavigation, navigateTo } from '#imports'
-
-const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
-  '/_i18n',
-  '/_ipx',
-  '/__sitemap__',
-  '/robots.txt',
-  '/manifest.json',
-  '/favicon.ico',
-]
+import { isExcluded } from '../excluded'
 
 let checkedServer = false
 
@@ -39,8 +31,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   }
 
   if (to.path === route) return
-  if (DEFAULT_PUBLIC_EXCLUDED_PREFIXES.some((r) => to.path === r || to.path.startsWith(r))) return
-  if (excludeRoutes.some((r) => to.path === r || to.path.startsWith(r))) return
+  if (isExcluded(to.path, excludeRoutes)) return
 
   return navigateTo(route, { replace: true })
 })
