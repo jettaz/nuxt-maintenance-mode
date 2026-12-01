@@ -89,7 +89,8 @@ while (true) {
     break
   }
 }
-const route = (await question(`Route [/maintenance]: `)).trim() || '/maintenance'
+// Always one leading slash: 'onderhoud' is not a valid route path.
+const route = `/${((await question(`Route [/maintenance]: `)).trim() || '/maintenance').replace(/^\/+|\/+$/g, '')}`
 const title = (await question(`Page title [Under Maintenance]: `)).trim() || 'Under Maintenance'
 const message = (await question(`Message [Enter the PIN code to gain access.]: `)).trim() || 'Enter the PIN code to gain access.'
 const buttonText = (await question(`Button text [Access]: `)).trim() || 'Access'

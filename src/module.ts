@@ -57,6 +57,8 @@ export default defineNuxtModule<ModuleOptions>({
     const resolver = createResolver(import.meta.url)
     // Random per build when unset: a secret derived from the PIN (often '' at build time) is guessable.
     const secret = options.secret || randomBytes(32).toString('hex')
+    // 'onderhoud' (no leading slash) would be an invalid vue-router path and take every page down with a 500.
+    const route = `/${options.route.replace(/^\/+|\/+$/g, '')}`
 
     nuxt.options.runtimeConfig.maintenanceMode = defu(
       nuxt.options.runtimeConfig.maintenanceMode,
@@ -67,7 +69,7 @@ export default defineNuxtModule<ModuleOptions>({
       nuxt.options.runtimeConfig.public.maintenanceMode,
       {
         enabled: options.enabled,
-        route: options.route,
+        route,
         title: options.title,
         message: options.message,
         buttonText: options.buttonText,
@@ -125,10 +127,10 @@ export default defineNuxtModule<ModuleOptions>({
 
     // An app page on the same path (e.g. app/pages/maintenance.vue) is already registered by Nuxt.
     extendPages((pages) => {
-      if (pages.some(page => page.path === options.route)) return
+      if (pages.some(page => page.path === route)) return
       pages.push({
         name: 'maintenance-mode',
-        path: options.route,
+        path: route,
         file: resolver.resolve('./runtime/pages/maintenance.vue'),
       })
     })

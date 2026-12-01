@@ -68,7 +68,8 @@ describe('maintenance-setup', () => {
 
   it('copies the page next to the project\'s own pages, named after the route', async () => {
     const rootLayout = project()
-    expect((await runWizard(rootLayout, ['', '/onderhoud'])).code).toBe(0)
+    expect((await runWizard(rootLayout, ['', 'onderhoud'])).code).toBe(0)
+    expect(readFileSync(join(rootLayout, 'nuxt.config.ts'), 'utf8')).toContain('route: "/onderhoud",')
     expect(existsSync(join(rootLayout, 'pages/onderhoud.vue'))).toBe(true)
     expect(existsSync(join(rootLayout, 'app'))).toBe(false)
 

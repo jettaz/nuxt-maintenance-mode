@@ -5,5 +5,7 @@ export default defineNuxtConfig({
 
   maintenanceMode: {
     pin: '123456',
+    // No leading slash on purpose: the module must normalize it.
+    route: 'onderhoud',
   },
 })

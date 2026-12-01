@@ -12,9 +12,9 @@ describe('app served under app.baseURL', async () => {
   it('redirects inside the base, shows the page and accepts the PIN', async () => {
     const home = await fetch('/app/', { redirect: 'manual', headers: navigation })
     expect(home.status).toBe(302)
-    expect(home.headers.get('location')).toBe('/app/maintenance')
+    expect(home.headers.get('location')).toBe('/app/onderhoud')
 
-    expect((await fetch('/app/maintenance', { redirect: 'manual', headers: navigation })).status).toBe(200)
+    expect((await fetch('/app/onderhoud', { redirect: 'manual', headers: navigation })).status).toBe(200)
 
     const verify = await fetch('/app/api/_maintenance/verify', {
       method: 'POST',
