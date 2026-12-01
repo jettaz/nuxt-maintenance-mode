@@ -1,4 +1,9 @@
 <script setup lang="ts">
+// Explicit imports: Nuxt does not auto-import in files under node_modules, so without them the page is a 500 once installed.
+import { ref } from 'vue'
+import { definePageMeta, navigateTo, useRuntimeConfig } from '#imports'
+import { useMaintenanceMode } from '../composables/useMaintenanceMode'
+
 definePageMeta({ layout: false })
 
 const config = useRuntimeConfig()
