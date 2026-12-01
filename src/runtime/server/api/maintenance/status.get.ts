@@ -1,8 +1,12 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
+import { useRuntimeConfig } from '#imports'
 import { hasValidBypass } from '../../utils/bypass'
 
-// Lets the client check the httpOnly bypass cookie when the HTML (prerendered or cached) carries no per-visitor state.
+// Prerendered or cached HTML carries the build's config and no per-visitor state; this answers both from the live server.
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  return { bypassed: hasValidBypass(event) }
+  return {
+    enabled: useRuntimeConfig(event).public.maintenanceMode.enabled === true,
+    bypassed: hasValidBypass(event),
+  }
 })

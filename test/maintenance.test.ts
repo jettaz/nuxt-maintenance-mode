@@ -133,7 +133,9 @@ describe('maintenance mode', async () => {
     const status = async (cookie?: string) => {
       const response = await fetch('/api/_maintenance/status', { headers: cookie ? { cookie } : {} })
       expect(response.headers.get('cache-control')).toContain('no-store')
-      return (await response.json()).bypassed
+      const body = await response.json()
+      expect(body.enabled).toBe(true)
+      return body.bypassed
     }
     expect(await status()).toBe(false)
     expect(await status('maintenance_bypass_hint=1')).toBe(false)

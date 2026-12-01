@@ -1,4 +1,4 @@
-import { defineNuxtRouteMiddleware, useState, useRuntimeConfig, abortNavigation, navigateTo } from '#imports'
+import { defineNuxtRouteMiddleware, useState, useRuntimeConfig, useNuxtApp, abortNavigation, navigateTo } from '#imports'
 import { isExcluded } from '../excluded'
 
 let checkedServer = false
@@ -8,17 +8,23 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
   const config = useRuntimeConfig()
   const mm = config.public.maintenanceMode as Record<string, unknown>
-  if (!mm.enabled) return
-
+  const enabled = useState<boolean>('maintenance-enabled', () => mm.enabled === true)
   const bypassed = useState<boolean>('maintenance-bypassed', () => false)
   const route = mm.route as string
   const excludeRoutes = (mm.excludeRoutes as string[]) || []
 
-  // Prerendered or cached HTML carries no per-visitor state: ask the server (httpOnly cookie) once per page load.
-  if (!import.meta.server && !bypassed.value && !checkedServer) {
+  // Prerendered or cached HTML carries the build's `enabled` and no per-visitor state: ask the server once per page load.
+  const prerendered = !import.meta.server && !!useNuxtApp().payload.prerenderedAt
+  if (!import.meta.server && !checkedServer && (prerendered || (enabled.value && !bypassed.value))) {
     checkedServer = true
-    bypassed.value = await $fetch<{ bypassed: boolean }>('/api/_maintenance/status').then(r => r.bypassed === true, () => false)
+    const status = await $fetch<{ enabled: boolean, bypassed: boolean }>('/api/_maintenance/status').catch(() => null)
+    if (status) {
+      enabled.value = status.enabled === true
+      bypassed.value = status.bypassed === true
+    }
   }
+
+  if (!enabled.value) return
 
   if (bypassed.value) {
     if (to.path === route) {
