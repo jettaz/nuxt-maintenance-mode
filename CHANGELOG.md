@@ -35,6 +35,7 @@
 - With an `app.baseURL` other than `/`, the server middleware compared full paths: the PIN request got a `503` and redirects left the base. Paths are now relative to the base, redirects and `unlock()` stay inside it.
 - A `route` without a leading slash (`'onderhoud'`, also from the wizard) was an invalid vue-router path and made every page a 500. The module and the wizard now always add the slash.
 - `@nuxt/kit` was only a dev dependency although the module imports it; with Yarn PnP or pnpm without hoisting the module did not load. It is now a dependency.
+- PIN `0` was accepted but its cookie always rejected: Nuxt reads it from env as the number `0`.
 - The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { H3Event } from 'h3'
 import { bypassToken, hasValidBypass, BYPASS_MAX_AGE } from '../src/runtime/server/utils/bypass'
 
-const config = { maintenanceMode: { secret: 's3cret', pin: '123456' }, public: { maintenanceMode: {} } }
+const config = { maintenanceMode: { secret: 's3cret', pin: '123456' as string | number }, public: { maintenanceMode: {} } }
 vi.mock('#imports', () => ({ useRuntimeConfig: () => config }))
 
 const withCookie = (token: string) =>
@@ -33,5 +33,10 @@ describe('bypass cookie', () => {
   it('rejects garbage', () => {
     expect(hasValidBypass(withCookie('nonsense'))).toBe(false)
     expect(hasValidBypass(withCookie(''))).toBe(false)
+  })
+
+  it('accepts PIN 0, which Nuxt reads from env as the number 0', () => {
+    config.maintenanceMode.pin = 0
+    expect(hasValidBypass(withCookie(bypassToken('s3cret', '0')))).toBe(true)
   })
 })
