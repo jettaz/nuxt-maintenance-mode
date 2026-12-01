@@ -2,9 +2,8 @@
 
 import { createInterface } from 'node:readline'
 import { randomBytes, randomInt } from 'node:crypto'
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
 
 // ── 1. Environment checks ───────────────────────────────
 if (process.env.CI) {
@@ -29,7 +28,6 @@ if (!existsSync(projectPkgPath)) {
 }
 
 const projectPkg = JSON.parse(readFileSync(projectPkgPath, 'utf8'))
-const packageDir = dirname(dirname(fileURLToPath(import.meta.url)))
 const installed =
   projectPkg.dependencies?.['@jettaz/nuxt-maintenance-mode'] !== undefined ||
   projectPkg.devDependencies?.['@jettaz/nuxt-maintenance-mode'] !== undefined
@@ -55,9 +53,13 @@ if (!modulesMatch) {
 }
 
 // ── 3. Interactive prompts ──────────────────────────────
-const rl = createInterface({ input: process.stdin, output: process.stdout })
-
-const question = (prompt) => new Promise((resolve) => rl.question(prompt, resolve))
+const rl = createInterface({ input: process.stdin })
+// Not rl.question(): that only reads lines arriving after the prompt, so piped answers were lost. At end of input, every answer is ''.
+const lines = rl[Symbol.asyncIterator]()
+const question = async (prompt) => {
+  process.stdout.write(prompt)
+  return (await lines.next()).value ?? ''
+}
 
 console.log('\n@jettaz/nuxt-maintenance-mode setup\n')
 
@@ -91,8 +93,14 @@ while (true) {
     break
   }
 }
-// Always one leading slash: 'onderhoud' is not a valid route path.
-const route = `/${((await question(`Route [/maintenance]: `)).trim() || '/maintenance').replace(/^\/+|\/+$/g, '')}`
+let route
+while (true) {
+  // Always one leading slash: 'onderhoud' is not a valid route path.
+  route = `/${((await question(`Route [/maintenance]: `)).trim() || '/maintenance').replace(/^\/+|\/+$/g, '')}`
+  if (route !== '/') break
+  // The maintenance page on '/' would leave the homepage open to everyone.
+  console.log('Pick a route other than the homepage, e.g. /maintenance.')
+}
 const title = (await question(`Page title [Under Maintenance]: `)).trim() || 'Under Maintenance'
 const message = (await question(`Message [Enter the PIN code to gain access.]: `)).trim() || 'Enter the PIN code to gain access.'
 const buttonText = (await question(`Button text [Access]: `)).trim() || 'Access'
@@ -138,26 +146,12 @@ envContent = setEnvVar(envContent, 'NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED', 'true
 
 writeFileSync(envPath, envContent)
 
-// ── 6. Copy template page ───────────────────────────────
-// src/ only exists in this repo (tests); the published package has dist/.
-const srcPage = ['dist', 'src'].map(dir => join(packageDir, dir, 'runtime/pages/maintenance.vue')).find(existsSync)
-// Nuxt 4 only uses app/ as source dir when it exists: creating it would hide a project's root pages/ and app.vue.
-const pagesDir = existsSync(join(cwd, 'app')) ? 'app/pages' : 'pages'
-// Named after the route, or the module registers its own page there and the copy is never used.
-const pageName = route.replace(/^\/+|\/+$/g, '')
-const destPage = `${pagesDir}/${pageName}.vue`
-
-if (pageName && srcPage && !existsSync(join(cwd, destPage))) {
-  mkdirSync(dirname(join(cwd, destPage)), { recursive: true })
-  copyFileSync(srcPage, join(cwd, destPage))
-  console.log(`✓ ${destPage} created (customizable)`)
-}
-
-// ── 7. Summary ──────────────────────────────────────────
+// ── 6. Summary ──────────────────────────────────────────
 console.log('\n✓ nuxt.config.ts updated')
 console.log('✓ .env updated')
 console.log('\nSet these variables on your server:\n')
 console.log(`  NUXT_MAINTENANCE_MODE_PIN=${pin}`)
 console.log(`  NUXT_MAINTENANCE_MODE_SECRET=${secret}`)
 console.log(`  NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED=true`)
+console.log(`\nThe built-in page is served at ${route}. For your own design, see "Custom maintenance page" in the README.`)
 console.log()

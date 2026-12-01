@@ -59,6 +59,8 @@ export default defineNuxtModule<ModuleOptions>({
     const secret = options.secret || randomBytes(32).toString('hex')
     // 'onderhoud' (no leading slash) would be an invalid vue-router path and take every page down with a 500.
     const route = `/${options.route.replace(/^\/+|\/+$/g, '')}`
+    // On '/' the server middleware lets the homepage through, and Nuxt keeps the app's own index page there.
+    if (route === '/') throw new Error('[nuxt-maintenance-mode] `route` cannot be the homepage; use e.g. \'/maintenance\'.')
 
     nuxt.options.runtimeConfig.maintenanceMode = defu(
       nuxt.options.runtimeConfig.maintenanceMode,
