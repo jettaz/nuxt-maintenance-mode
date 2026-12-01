@@ -13,13 +13,13 @@ Nuxt module that puts your site in maintenance mode. Visitors see a maintenance 
 - Rate limiting: max 5 PIN attempts per minute per IP, stored in Nitro storage (Cloudflare KV, Redis, …)
 - IP allowlist — let specific IPs through without a PIN (proxy headers only when you opt in)
 - Exclude routes from maintenance mode (e.g. health checks, webhooks)
-- Non-page requests (JSON/fetch/assets) get a `503` JSON response instead of an HTML redirect
+- Non-page requests (JSON/fetch) get a `503` JSON response instead of an HTML redirect; build assets (`/_nuxt/`) and `public/` files are always served
 - Built-in public route exclusions for i18n/image/sitemap/manifest/favicon endpoints
 - Works independently of project auth middlewares — no redirect loops after PIN entry
 - `useMaintenanceMode()` composable with `verifyPin()` and `unlock()` for your own page
 - Typed module options and runtime config
 - Customizable text (title, message, button, placeholder, error)
-- All options overridable via environment variables
+- Options overridable at runtime via environment variables (except `route`)
 
 ## Installation
 
@@ -124,6 +124,8 @@ NUXT_MAINTENANCE_MODE_PIN=your-pin
 NUXT_MAINTENANCE_MODE_SECRET=your-hmac-secret
 ```
 
+Other options follow Nuxt's runtime config naming: text options and `enabled` are public (`NUXT_PUBLIC_MAINTENANCE_MODE_TITLE`, …), `allowedIPs` is private and takes a JSON array (`NUXT_MAINTENANCE_MODE_ALLOWED_I_PS='["203.0.113.42"]'`). `route` is fixed at build time, because the page is registered then; changing it via env gives a 404 on the maintenance page.
+
 Set a persistent `NUXT_MAINTENANCE_MODE_SECRET` so bypass cookies remain valid after a new build. If you omit it, every build gets a new random secret and existing cookies are invalidated.
 
 ## Custom maintenance page
@@ -169,7 +171,7 @@ async function submit() {
 ```ts
 maintenanceMode: {
   enabled: true,
-  pin: '9999',
+  pin: '482915',
   allowedIPs: ['203.0.113.42'],
   excludeRoutes: ['/api/health'],
 },
@@ -180,7 +182,7 @@ maintenanceMode: {
 ```ts
 maintenanceMode: {
   enabled: true,
-  pin: '0000',
+  pin: '730264',
   title: 'We\'ll be right back',
   message: 'Scheduled maintenance in progress.',
   buttonText: 'Staff access',

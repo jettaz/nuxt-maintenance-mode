@@ -28,6 +28,7 @@
 
 ### Docs
 
+- README: which options env variables can change (not `route`) and the env name of `allowedIPs`; assets are not answered with `503`; examples use 6-digit PINs.
 - Cloudflare needs the `nodejs_compat` flag; without it every PIN check fails with a 500.
 
 ### Removed
