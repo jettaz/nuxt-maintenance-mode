@@ -71,6 +71,8 @@ function asNuxtReadsIt(value) {
   const keywords = { true: 'true', false: 'false', null: '', undefined: '', nan: 'NaN', infinity: 'Infinity', '-infinity': '-Infinity' }
   const lower = value.toLowerCase()
   if (lower in keywords) return keywords[lower]
+  // destr only parses what looks like a JSON number of at most 16 digits; longer digit strings stay text.
+  if (!/^-?\d{1,16}(\.\d{1,17})?([Ee][+-]?\d+)?$/.test(value)) return value
   try {
     return String(JSON.parse(value))
   } catch {

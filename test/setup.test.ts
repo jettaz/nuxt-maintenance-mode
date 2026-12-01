@@ -58,12 +58,13 @@ describe('maintenance-setup', () => {
 
   it('leaves PIN length to the user but refuses PINs Nuxt would read differently', async () => {
     const dir = project()
-    const run = await runWizard(dir, ['"quoted"', '1e5', 'null', '12'])
+    const run = await runWizard(dir, ['"quoted"', '1e5', 'null', '9999999999999999', '12345678901234567890'])
     expect(run.code).toBe(0)
     expect(run.output).toContain('Use letters, digits')
     expect(run.output).toContain('Nuxt would read this PIN as "100000"')
     expect(run.output).toContain('Nuxt would read this PIN as ""')
-    expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('NUXT_MAINTENANCE_MODE_PIN="12"')
+    expect(run.output).toContain('Nuxt would read this PIN as "10000000000000000"')
+    expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('NUXT_MAINTENANCE_MODE_PIN="12345678901234567890"')
   })
 
   it('copies the page next to the project\'s own pages, named after the route', async () => {

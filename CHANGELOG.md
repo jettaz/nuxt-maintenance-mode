@@ -37,6 +37,7 @@
 - `@nuxt/kit` was only a dev dependency although the module imports it; with Yarn PnP or pnpm without hoisting the module did not load. It is now a dependency.
 - PIN `0` was accepted but its cookie always rejected: Nuxt reads it from env as the number `0`.
 - `enabled` was read as `=== true` in some places and as truthy in others, so `NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED=1` worked on server-rendered pages only. It is truthy everywhere now, and the built-in page and `useMaintenanceMode().enabled` use the live value on prerendered pages too.
+- The wizard refused numeric PINs of 17 or more digits, although Nuxt keeps those as text.
 - The built-in page cut the PIN off at 8 characters and showed a numeric keyboard on phones. Any length and characters work now.
 
 ### Docs
