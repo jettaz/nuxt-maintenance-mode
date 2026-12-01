@@ -94,7 +94,7 @@ export default defineNuxtConfig({
 })
 ```
 
-IPv6 visitors are counted per /64, because one connection gets a whole /64 to rotate through. The limit is best effort with every driver: reading and then writing the counter is not atomic, so parallel requests can slip past it, and Cloudflare KV is also eventually consistent. A long PIN and a rate limiting rule at your proxy are the real brake, e.g. a Cloudflare WAF rule on `POST /api/_maintenance/verify` (works with or without KV).
+IPv6 visitors are counted per /48, because a /48 (65,536 /64s) is easy to get for free and rotate through. The limit is best effort with every driver: reading and then writing the counter is not atomic, so parallel requests can slip past it, and Cloudflare KV is also eventually consistent. A long PIN and a rate limiting rule at your proxy are the real brake, e.g. a Cloudflare WAF rule on `POST /api/_maintenance/verify` (works with or without KV).
 
 ### Bypass cookie
 

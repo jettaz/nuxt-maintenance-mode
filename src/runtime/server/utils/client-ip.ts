@@ -20,12 +20,12 @@ export function isAllowedIP(event: H3Event): boolean {
   return !!allowedIPs?.length && allowedIPs.includes(getClientIP(event))
 }
 
-// One IPv6 connection gets a whole /64, so rate limiting per full address is trivial to rotate around.
+// A /48 is handed out for free (tunnel brokers) and holds 65,536 /64s, so count per /48: one site, one counter.
 export function rateLimitSubject(ip: string): string {
   if (!ip.includes(':')) return ip
   const [head = '', tail = ''] = ip.split('::')
   const left = head ? head.split(':') : []
   const right = tail ? tail.split(':') : []
   const groups = ip.includes('::') ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left
-  return `${groups.slice(0, 4).join(':')}::/64`
+  return `${groups.slice(0, 3).join(':')}::/48`
 }

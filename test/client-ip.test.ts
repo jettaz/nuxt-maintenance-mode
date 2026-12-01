@@ -33,11 +33,11 @@ describe('getClientIP', () => {
 })
 
 describe('rateLimitSubject', () => {
-  it('counts IPv6 per /64 and IPv4 per address', () => {
-    expect(rateLimitSubject('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64')
-    expect(rateLimitSubject('2001:db8:1:2:bbbb:cccc:dddd:eeee')).toBe('2001:db8:1:2::/64')
-    expect(rateLimitSubject('2001:db8::1')).toBe('2001:db8:0:0::/64')
-    expect(rateLimitSubject('::1')).toBe('0:0:0:0::/64')
+  it('counts IPv6 per /48 and IPv4 per address', () => {
+    expect(rateLimitSubject('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1::/48')
+    expect(rateLimitSubject('2001:db8:1:ffff:bbbb:cccc:dddd:eeee')).toBe('2001:db8:1::/48')
+    expect(rateLimitSubject('2001:db8::1')).toBe('2001:db8:0::/48')
+    expect(rateLimitSubject('::1')).toBe('0:0:0::/48')
     expect(rateLimitSubject('203.0.113.42')).toBe('203.0.113.42')
   })
 })
