@@ -6,7 +6,8 @@ import { hasValidBypass } from '../../utils/bypass'
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
   return {
-    enabled: useRuntimeConfig(event).public.maintenanceMode.enabled === true,
+    // Truthy like the server middleware: NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED=1 arrives as the number 1.
+    enabled: !!useRuntimeConfig(event).public.maintenanceMode.enabled,
     bypassed: hasValidBypass(event),
   }
 })

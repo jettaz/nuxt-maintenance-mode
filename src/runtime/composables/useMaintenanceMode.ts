@@ -13,6 +13,8 @@ export interface UseMaintenanceMode {
 export function useMaintenanceMode(): UseMaintenanceMode {
   const config = useRuntimeConfig()
   const bypassed = useState<boolean>('maintenance-bypassed', () => false)
+  // Same state the route middleware fills from the live server on prerendered pages.
+  const enabled = useState<boolean>('maintenance-enabled', () => !!config.public.maintenanceMode.enabled)
 
   async function verifyPin(pin: string): Promise<boolean> {
     try {
@@ -29,7 +31,7 @@ export function useMaintenanceMode(): UseMaintenanceMode {
   }
 
   return {
-    enabled: config.public.maintenanceMode.enabled,
+    enabled: enabled.value,
     bypassed,
     verifyPin,
     unlock,

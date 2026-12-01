@@ -8,7 +8,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
   const config = useRuntimeConfig()
   const mm = config.public.maintenanceMode as Record<string, unknown>
-  const enabled = useState<boolean>('maintenance-enabled', () => mm.enabled === true)
+  const enabled = useState<boolean>('maintenance-enabled', () => !!mm.enabled)
   const bypassed = useState<boolean>('maintenance-bypassed', () => false)
   const route = mm.route as string
   const excludeRoutes = (mm.excludeRoutes as string[]) || []
@@ -19,7 +19,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     checkedServer = true
     const status = await $fetch<{ enabled: boolean, bypassed: boolean }>('/api/_maintenance/status').catch(() => null)
     if (status) {
-      enabled.value = status.enabled === true
+      enabled.value = !!status.enabled
       bypassed.value = status.bypassed === true
     }
   }

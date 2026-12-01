@@ -4,7 +4,9 @@ definePageMeta({ layout: false })
 const config = useRuntimeConfig()
 const mm = config.public.maintenanceMode as Record<string, unknown>
 
-if (!mm.enabled) {
+const { enabled, verifyPin, unlock } = useMaintenanceMode()
+
+if (!enabled) {
   await navigateTo('/', { replace: true })
 }
 
@@ -14,8 +16,6 @@ const buttonText = mm.buttonText as string
 const errorMessage = mm.errorMessage as string
 const tooManyAttemptsMessage = mm.tooManyAttemptsMessage as string
 const placeholder = mm.placeholder as string
-
-const { verifyPin, unlock } = useMaintenanceMode()
 
 const pin = ref('')
 const error = ref('')

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const config = { enabled: true }
+const config: { enabled: unknown } = { enabled: true }
 const payload: { prerenderedAt?: number } = {}
 const states = new Map<string, { value: unknown }>()
 vi.mock('#imports', () => ({
@@ -65,5 +65,11 @@ describe('maintenance route middleware on the client', () => {
     config.enabled = false
     expect(await run('/')).toBeUndefined()
     expect($fetch).not.toHaveBeenCalled()
+  })
+
+  it('treats ENABLED=1 from env (the number 1) as on, like the server does', async () => {
+    config.enabled = 1
+    $fetch.mockResolvedValue({ enabled: true, bypassed: false })
+    expect(await run('/')).toEqual({ redirectedTo: '/maintenance' })
   })
 })
