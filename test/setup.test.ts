@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
+import { loadDotenv } from 'c12'
 
 const script = fileURLToPath(new URL('../bin/setup.js', import.meta.url))
 
@@ -43,14 +44,25 @@ describe('maintenance-setup', () => {
     expect(readFileSync(join(dir, '.env'), 'utf8')).toBe(env)
   })
 
-  it('writes special characters literally into nuxt.config.ts and .env', async () => {
+  it('writes special characters literally into nuxt.config.ts and .env as Nuxt reads it', async () => {
     const dir = project()
-    writeFileSync(join(dir, '.env'), 'NUXT_MAINTENANCE_MODE_PIN=old\n')
+    writeFileSync(join(dir, '.env'), 'NUXT_MAINTENANCE_MODE_PIN=old\nOTHER=expanded\n')
     const title = "It's back \\"
-    const pin = '12$&#456'
+    const pin = '1$OTHER#&!'
     expect((await runWizard(dir, [pin, '', title])).code).toBe(0)
 
     expect(readFileSync(join(dir, 'nuxt.config.ts'), 'utf8')).toContain(`title: ${JSON.stringify(title)},`)
-    expect(readFileSync(join(dir, '.env'), 'utf8')).toContain(`NUXT_MAINTENANCE_MODE_PIN=${JSON.stringify(pin)}\n`)
+    const env = await loadDotenv({ cwd: dir, fileName: '.env', interpolate: true, env: {} })
+    expect(env.NUXT_MAINTENANCE_MODE_PIN).toBe(pin)
+  })
+
+  it('leaves PIN length to the user but refuses PINs Nuxt would read differently', async () => {
+    const dir = project()
+    const run = await runWizard(dir, ['"quoted"', '1e5', 'null', '12'])
+    expect(run.code).toBe(0)
+    expect(run.output).toContain('Use letters, digits')
+    expect(run.output).toContain('Nuxt would read this PIN as "100000"')
+    expect(run.output).toContain('Nuxt would read this PIN as ""')
+    expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('NUXT_MAINTENANCE_MODE_PIN="12"')
   })
 })

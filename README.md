@@ -67,7 +67,7 @@ On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhe
 
 ### Rate limit
 
-Max 5 wrong PINs per minute per IP. Use a PIN of at least 6 characters; the setup wizard enforces this.
+Max 5 wrong PINs per minute per IP. How long and strong the PIN is, is your choice: any length, with letters, digits and `! @ # $ % ^ & * ( ) - _ = +`. The setup wizard suggests 6 random digits.
 
 No setup needed. The module stores the counters in the platform's own cache where there is one, and in memory otherwise:
 

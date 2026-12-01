@@ -63,12 +63,31 @@ console.log('\n@jettaz/nuxt-maintenance-mode setup\n')
 
 const randomPin = String(randomInt(100000, 1000000))
 
-// The rate limit is best effort (see README), so the PIN itself must be hard to guess.
+// Length and strength are the user's choice; only characters that survive .env and Nuxt's parsing unchanged.
+const PIN_CHARACTERS = /^[A-Za-z0-9!@#$%^&*()\-_=+]+$/
+
+// Nuxt parses env values (destr): '1e5' becomes 100000 and 'null' nothing, so such a PIN would never match.
+function asNuxtReadsIt(value) {
+  const keywords = { true: 'true', false: 'false', null: '', undefined: '', nan: 'NaN', infinity: 'Infinity', '-infinity': '-Infinity' }
+  const lower = value.toLowerCase()
+  if (lower in keywords) return keywords[lower]
+  try {
+    return String(JSON.parse(value))
+  } catch {
+    return value
+  }
+}
+
 let pin
 while (true) {
-  pin = (await question(`Pincode, min. 6 characters [${randomPin}]: `)).trim() || randomPin
-  if (pin.length >= 6) break
-  console.log('PIN must be at least 6 characters.')
+  pin = (await question(`Pincode [${randomPin}]: `)).trim() || randomPin
+  if (!PIN_CHARACTERS.test(pin)) {
+    console.log('Use letters, digits and ! @ # $ % ^ & * ( ) - _ = + only.')
+  } else if (asNuxtReadsIt(pin) !== pin) {
+    console.log(`Nuxt would read this PIN as "${asNuxtReadsIt(pin)}". Pick another.`)
+  } else {
+    break
+  }
 }
 const route = (await question(`Route [/maintenance]: `)).trim() || '/maintenance'
 const title = (await question(`Page title [Under Maintenance]: `)).trim() || 'Under Maintenance'
@@ -100,8 +119,8 @@ const envPath = join(cwd, '.env')
 let envContent = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
 
 const setEnvVar = (content, key, value) => {
-  // Quoted, so a '#' is not read as a comment; a replacer function, so '$&' in a PIN stays literal.
-  const line = `${key}=${JSON.stringify(value)}`
+  // Quoted, so a '#' is not read as a comment; '\$' so Nuxt does not expand '$NAME'; a replacer function, so '$&' stays literal.
+  const line = `${key}=${JSON.stringify(value).replaceAll('$', '\\$')}`
   const regex = new RegExp(`^${key}=.*$`, 'm')
   if (regex.test(content)) {
     return content.replace(regex, () => line)
