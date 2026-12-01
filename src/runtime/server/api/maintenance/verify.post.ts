@@ -12,8 +12,7 @@ type Attempts = { count: number, resetAt: number }
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
-  // Mount `maintenance-mode` in `nitro.storage` (Cloudflare KV, Redis) to share counters across instances.
-  // shortcut: without a mount this is Nitro's memory storage (per instance, no TTL: one small entry per IP until restart); mount a driver with TTL in production.
+  // The module mounts `attempts-storage` here unless the app mounts its own (KV, Redis).
   const storage = useStorage<Attempts>('maintenance-mode')
   const key = `attempts:${encodeURIComponent(rateLimitSubject(getClientIP(event)))}`
   const now = Date.now()

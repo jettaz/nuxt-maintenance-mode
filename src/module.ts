@@ -52,7 +52,7 @@ export default defineNuxtModule<ModuleOptions>({
     trustProxy: false,
     ipHeader: '',
   },
-  setup(options, nuxt) {
+  async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
     // Random per build when unset: a secret derived from the PIN (often '' at build time) is guessable.
     const secret = options.secret || randomBytes(32).toString('hex')
@@ -78,6 +78,14 @@ export default defineNuxtModule<ModuleOptions>({
     )
 
     addPlugin({ src: resolver.resolve('./runtime/plugins/maintenance.server'), mode: 'server' })
+
+    // Zero-config PIN counters; an app that mounts its own `maintenance-mode` storage (KV, Redis) keeps it.
+    // Nitro also imports the driver at build time in plain Node, so it needs the path with its extension.
+    const attemptsDriver = await resolver.resolvePath('./runtime/server/attempts-storage')
+    nuxt.hook('nitro:config', (nitroConfig) => {
+      nitroConfig.storage ||= {}
+      nitroConfig.storage['maintenance-mode'] ||= { driver: attemptsDriver }
+    })
 
     addRouteMiddleware({
       name: 'maintenance',

@@ -16,7 +16,7 @@
 - Any visitor could skip maintenance mode by sending an `x-nitro-prerender` header. Only the real prerender build skips it now (`import.meta.prerender`).
 - The client trusted the readable `maintenance_bypass_hint` cookie, which anyone can set. The route middleware and built-in pages no longer look at it; only the `maintenance-bypassed` state counts, set by the server after checking the signed cookie. For prerendered or cached HTML the middleware asks the new `GET /api/_maintenance/status` once per page load. The hint cookie is no longer set; leftover ones are ignored.
 - `maintenance_bypass` is now `secure` (except in `nuxt dev`). A production build served over plain HTTP on a host other than localhost no longer keeps the bypass.
-- PIN attempts are counted in the Nitro storage mount `maintenance-mode` instead of an in-memory `Map`, so the limit holds across instances when you mount Cloudflare KV or Redis (see README). Without a mount it stays per instance, as before. A failing storage write answers `429` (fail closed).
+- PIN attempts were counted in a `Map` per server instance, so on serverless hosts every instance counted separately. Without any setup they are now counted in the platform's own cache: the Cache API on Cloudflare (per data center) and Netlify (per region), the Runtime Cache on Vercel (per region), memory with a TTL on Node. The counters live in the Nitro storage mount `maintenance-mode`; mount Redis or KV there for one global counter. A failing write to your own mount answers `429` (fail closed).
 
 ### Fixed
 
@@ -44,7 +44,6 @@
 ### Upgrading
 
 - Custom maintenance pages that read `maintenance_bypass_hint` should use `useMaintenanceMode().bypassed` instead.
-- On Cloudflare Workers, mount a KV namespace as `maintenance-mode` (README → Rate limit) or add a WAF rate limiting rule.
 
 ## 1.3.0 - 2026-10-21
 

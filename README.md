@@ -10,7 +10,7 @@ Nuxt module that puts your site in maintenance mode. Visitors see a maintenance 
 - Redirects all visitors to a maintenance page when enabled
 - PIN-based bypass — correct PIN sets a signed cookie, no login needed on next visit
 - HMAC-SHA256 signed `httpOnly` bypass cookie (`secure`, `sameSite=lax`)
-- Rate limiting: max 5 PIN attempts per minute per IP, stored in Nitro storage (Cloudflare KV, Redis, …)
+- Rate limiting: max 5 PIN attempts per minute per IP, without setup on Cloudflare, Netlify, Vercel and Node
 - IP allowlist — let specific IPs through without a PIN (proxy headers only when you opt in)
 - Exclude routes from maintenance mode (e.g. health checks, webhooks)
 - Non-page requests (JSON/fetch) get a `503` JSON response instead of an HTML redirect; build assets (`/_nuxt/`) and `public/` files are always served
@@ -69,16 +69,26 @@ On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhe
 
 Max 5 wrong PINs per minute per IP. Use a PIN of at least 6 characters; the setup wizard enforces this.
 
-The counters live in the Nitro storage mount `maintenance-mode`. Without a mount that is memory per server instance, so on serverless hosts (Cloudflare Workers, Netlify Functions, Vercel, Lambda) every instance or isolate counts separately and the limit stops little. Mount shared storage with a TTL:
+No setup needed. The module stores the counters in the platform's own cache where there is one, and in memory otherwise:
+
+| Host | Where attempts are counted | Shared between |
+|------|----------------------------|----------------|
+| Cloudflare Workers / Pages | Cache API | all instances in one data center |
+| Netlify Functions | Cache API | all instances in one region (cleared on deploy) |
+| Vercel Functions | Runtime Cache, if the request context exposes it | all instances in one region |
+| Node server (`node .output/server/index.mjs`) | memory | one process |
+
+Everything is also kept in memory per instance, so a missing or failing platform cache never blocks a PIN. On Cloudflare the Cache API only works on a custom domain, not on `*.workers.dev`; there it counts per instance. With several Node processes (PM2 cluster, multiple containers) each process counts separately.
+
+Want one counter for all regions? Mount your own `maintenance-mode` storage; it replaces the default:
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
   nitro: {
     storage: {
-      // Cloudflare Workers: bind a KV namespace as MAINTENANCE_KV in wrangler.toml
-      'maintenance-mode': { driver: 'cloudflare-kv-binding', binding: 'MAINTENANCE_KV' },
-      // or Redis: { driver: 'redis', url: process.env.REDIS_URL }
+      'maintenance-mode': { driver: 'redis', url: process.env.REDIS_URL },
+      // or Cloudflare KV: { driver: 'cloudflare-kv-binding', binding: 'MAINTENANCE_KV' }
     },
   },
 })
