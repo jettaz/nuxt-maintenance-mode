@@ -7,8 +7,8 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // ── 1. Environment checks ───────────────────────────────
-if (!process.stdout.isTTY || process.env.CI) {
-  console.error('Error: This setup script requires an interactive terminal.')
+if (process.env.CI) {
+  console.error('Error: This setup script asks questions; it does not run in CI.')
   process.exit(1)
 }
 
@@ -39,7 +39,22 @@ if (!installed) {
   process.exit(1)
 }
 
-// ── 4. Interactive prompts ──────────────────────────────
+let nuxtConfig = readFileSync(nuxtConfigPath, 'utf8')
+
+// Re-running would only write a new PIN and secret (logging every admin out) and ignore the answers.
+if (nuxtConfig.includes("'@jettaz/nuxt-maintenance-mode'") || nuxtConfig.includes('"@jettaz/nuxt-maintenance-mode"')) {
+  console.log('@jettaz/nuxt-maintenance-mode is already configured in nuxt.config.ts. Nothing changed.')
+  console.log('Change the options in nuxt.config.ts, or NUXT_MAINTENANCE_MODE_PIN and NUXT_MAINTENANCE_MODE_SECRET in .env.')
+  process.exit(0)
+}
+
+const modulesMatch = nuxtConfig.match(/modules\s*:\s*\[/)
+if (!modulesMatch) {
+  console.error('Error: Could not find modules array in nuxt.config.ts.')
+  process.exit(1)
+}
+
+// ── 3. Interactive prompts ──────────────────────────────
 const rl = createInterface({ input: process.stdin, output: process.stdout })
 
 const question = (prompt) => new Promise((resolve) => rl.question(prompt, resolve))
@@ -65,17 +80,7 @@ rl.close()
 
 const secret = randomBytes(32).toString('hex')
 
-// ── 5. Update nuxt.config.ts ────────────────────────────
-let nuxtConfig = readFileSync(nuxtConfigPath, 'utf8')
-
-const alreadyConfigured =
-  nuxtConfig.includes("'@jettaz/nuxt-maintenance-mode'") ||
-  nuxtConfig.includes('"@jettaz/nuxt-maintenance-mode"')
-
-if (alreadyConfigured) {
-  console.log('✓ @jettaz/nuxt-maintenance-mode already configured in nuxt.config.ts')
-}
-
+// ── 4. Update nuxt.config.ts ────────────────────────────
 const escape = (str) => str.replace(/'/g, "\\'")
 
 const moduleConfig = `['@jettaz/nuxt-maintenance-mode', {
@@ -86,23 +91,12 @@ const moduleConfig = `['@jettaz/nuxt-maintenance-mode', {
     errorMessage: '${escape(errorMessage)}',
   }]`
 
-const modulesMatch = nuxtConfig.match(/modules\s*:\s*\[/)
-if (!modulesMatch) {
-  console.error('Error: Could not find modules array in nuxt.config.ts.')
-  process.exit(1)
-}
-
 const insertPos = nuxtConfig.indexOf(modulesMatch[0]) + modulesMatch[0].length
-
-const alreadyHas = nuxtConfig.includes("'@jettaz/nuxt-maintenance-mode'") || nuxtConfig.includes('"@jettaz/nuxt-maintenance-mode"')
-
-if (!alreadyHas) {
-  nuxtConfig = nuxtConfig.slice(0, insertPos) + '\n    ' + moduleConfig + ',' + nuxtConfig.slice(insertPos)
-}
+nuxtConfig = nuxtConfig.slice(0, insertPos) + '\n    ' + moduleConfig + ',' + nuxtConfig.slice(insertPos)
 
 writeFileSync(nuxtConfigPath, nuxtConfig)
 
-// ── 6. Update .env ──────────────────────────────────────
+// ── 5. Update .env ──────────────────────────────────────
 const envPath = join(cwd, '.env')
 let envContent = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
 
@@ -121,7 +115,7 @@ envContent = setEnvVar(envContent, 'NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED', 'true
 
 writeFileSync(envPath, envContent)
 
-// ── 7. Copy template page ───────────────────────────────
+// ── 6. Copy template page ───────────────────────────────
 const allDeps = { ...projectPkg.dependencies, ...projectPkg.devDependencies }
 const hasTailwind =
   nuxtConfig.includes('@tailwindcss/nuxt') ||
@@ -140,7 +134,7 @@ if (!existsSync(destPage) && existsSync(srcPage)) {
   console.log('✓ app/pages/maintenance.vue created (customizable)')
 }
 
-// ── 8. Summary ──────────────────────────────────────────
+// ── 7. Summary ──────────────────────────────────────────
 console.log('\n✓ nuxt.config.ts updated')
 console.log('✓ .env updated')
 console.log('\nSet these variables on your server:\n')
