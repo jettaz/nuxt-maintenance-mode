@@ -17,4 +17,5 @@ What you expected to happen.
 - Module version:
 - Nuxt version:
 - Node version:
-- Tailwind CSS: yes / no
+- Host / Nitro preset (e.g. Cloudflare Workers, Netlify, Vercel, Node):
+- Own `maintenance-mode` storage mounted: yes / no
