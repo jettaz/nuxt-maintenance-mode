@@ -52,7 +52,7 @@ npx maintenance-setup
 | `placeholder` | `string` | `'PIN code'` | Input placeholder |
 | `allowedIPs` | `string[]` | `[]` | IPs that always bypass maintenance mode |
 | `excludeRoutes` | `string[]` | `[]` | Routes that are never redirected |
-| `trustProxy` | `boolean` | `false` | Read the client IP from `X-Forwarded-For` |
+| `trustProxy` | `boolean` | `false` | Read the client IP from the rightmost `X-Forwarded-For` entry |
 | `ipHeader` | `string` | `''` | Read the client IP from this header, e.g. `'cf-connecting-ip'` (Cloudflare) or `'x-nf-client-connection-ip'` (Netlify) |
 
 ### Client IP behind a proxy
@@ -64,7 +64,7 @@ Behind a proxy or CDN the socket address is the proxy's, so:
 - `allowedIPs` will not match anyone, and
 - the rate limit counts all visitors together, so one person sending wrong PINs locks everyone out.
 
-On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhere, set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when your proxy overwrites `X-Forwarded-For`. Don't enable either without a proxy in front of the app.
+On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhere, set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when exactly one proxy (nginx, a load balancer) appends the visitor's address to `X-Forwarded-For`; the module then takes the rightmost entry. With more proxies in a chain, use `ipHeader`. Don't enable either without a proxy in front of the app.
 
 ### Rate limit
 

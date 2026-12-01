@@ -25,4 +25,9 @@ describe('getClientIP', () => {
     expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }, { cloudflare: {} }))).toBe('198.51.100.7')
     expect(getClientIP(event('', { 'cf-connecting-ip': '198.51.100.7' }))).toBe('unknown')
   })
+
+  it('with trustProxy takes the address the proxy appended, not the one the visitor sent', () => {
+    config.maintenanceMode = { trustProxy: true }
+    expect(getClientIP(event('10.0.0.1', { 'x-forwarded-for': '203.0.113.42, 198.51.100.1' }))).toBe('198.51.100.1')
+  })
 })

@@ -17,7 +17,7 @@ export interface ModuleOptions {
   placeholder: string
   allowedIPs: string[]
   excludeRoutes: string[]
-  /** Read the client IP from `X-Forwarded-For`. Only enable behind a proxy that overwrites this header. */
+  /** Read the client IP from the rightmost `X-Forwarded-For` entry, the one your proxy appended. Only enable behind such a proxy. */
   trustProxy: boolean
   /** Header with the real client IP set by your proxy, e.g. `cf-connecting-ip` or `x-nf-client-connection-ip`. */
   ipHeader: string

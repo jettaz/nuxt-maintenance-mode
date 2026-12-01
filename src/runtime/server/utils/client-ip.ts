@@ -6,9 +6,12 @@ export function getClientIP(event: H3Event): string {
   const { ipHeader, trustProxy } = useRuntimeConfig().maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
   // On Cloudflare Workers the socket address is empty; Cloudflare sets cf-connecting-ip itself and visitors cannot override it.
   const header = ipHeader || (event.context.cloudflare ? 'cf-connecting-ip' : '')
-  const fromHeader = header ? getRequestHeader(event, header)?.split(',')[0]?.trim() : ''
+  const fromHeader = header
+    ? getRequestHeader(event, header)?.split(',')[0]?.trim()
+    // Proxies such as nginx and ALB append the address they saw: the rightmost entry is the one a visitor cannot choose.
+    : trustProxy ? getRequestHeader(event, 'x-forwarded-for')?.split(',').pop()?.trim() : ''
   // Dual-stack listeners report IPv4 visitors as ::ffff:1.2.3.4.
-  return (fromHeader || getRequestIP(event, { xForwardedFor: !!trustProxy }) || 'unknown').replace(/^::ffff:/, '')
+  return (fromHeader || getRequestIP(event) || 'unknown').replace(/^::ffff:/, '')
 }
 
 export function isAllowedIP(event: H3Event): boolean {
