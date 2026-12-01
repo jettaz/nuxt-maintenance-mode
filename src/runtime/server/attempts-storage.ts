@@ -107,8 +107,5 @@ export default function attemptsStorage() {
     getKeys() {
       return [...memory.keys()]
     },
-    clear() {
-      memory.clear()
-    },
   }
 }
