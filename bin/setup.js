@@ -117,15 +117,7 @@ envContent = setEnvVar(envContent, 'NUXT_PUBLIC_MAINTENANCE_MODE_ENABLED', 'true
 writeFileSync(envPath, envContent)
 
 // ── 6. Copy template page ───────────────────────────────
-const allDeps = { ...projectPkg.dependencies, ...projectPkg.devDependencies }
-const hasTailwind =
-  nuxtConfig.includes('@tailwindcss/nuxt') ||
-  nuxtConfig.includes('@nuxtjs/tailwindcss') ||
-  nuxtConfig.includes('@tailwindcss/vite') ||
-  '@tailwindcss/vite' in allDeps ||
-  'tailwindcss' in allDeps
-const templateFile = hasTailwind ? 'maintenance.tailwind.vue' : 'maintenance.vue'
-const srcPage = join(packageDir, 'dist/runtime/pages', templateFile)
+const srcPage = join(packageDir, 'dist/runtime/pages/maintenance.vue')
 const destDir = join(cwd, 'app/pages')
 const destPage = join(destDir, 'maintenance.vue')
 

@@ -1,7 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { defineNuxtModule, addServerHandler, addPlugin, addRouteMiddleware, addImports, extendPages, createResolver, hasNuxtModule } from '@nuxt/kit'
+import { defineNuxtModule, addServerHandler, addPlugin, addRouteMiddleware, addImports, extendPages, createResolver } from '@nuxt/kit'
 import { defu } from 'defu'
 
 export interface ModuleOptions {
@@ -110,35 +108,13 @@ export default defineNuxtModule<ModuleOptions>({
       handler: resolver.resolve('./runtime/server/api/maintenance/status.get'),
     })
 
-    let hasTailwind = hasNuxtModule('@tailwindcss/nuxt') || hasNuxtModule('@nuxtjs/tailwindcss')
-    if (!hasTailwind) {
-      try {
-        const pkgPath = join(nuxt.options.rootDir, 'package.json')
-        const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
-        const allDeps = { ...pkg.dependencies, ...pkg.devDependencies }
-        hasTailwind = '@tailwindcss/vite' in allDeps || 'tailwindcss' in allDeps
-      } catch {}
-    }
-    const defaultPageFile = hasTailwind
-      ? resolver.resolve('./runtime/pages/maintenance.tailwind.vue')
-      : resolver.resolve('./runtime/pages/maintenance.vue')
-
-    if (hasNuxtModule('@nuxtjs/tailwindcss')) {
-      // Hook comes from @nuxtjs/tailwindcss and is only typed when that is installed
-      nuxt.hook('tailwindcss:config' as 'ready', ((config: { content?: unknown }) => {
-        const content = Array.isArray(config.content) ? config.content : []
-        content.push(resolver.resolve('./runtime/pages/maintenance.tailwind.vue'))
-        config.content = content
-      }) as () => void)
-    }
-
     // An app page on the same path (e.g. app/pages/maintenance.vue) is already registered by Nuxt.
     extendPages((pages) => {
       if (pages.some(page => page.path === options.route)) return
       pages.push({
         name: 'maintenance-mode',
         path: options.route,
-        file: defaultPageFile,
+        file: resolver.resolve('./runtime/pages/maintenance.vue'),
       })
     })
   },

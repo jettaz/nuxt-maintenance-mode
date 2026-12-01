@@ -19,7 +19,6 @@ Nuxt module that puts your site in maintenance mode. Visitors see a maintenance 
 - `useMaintenanceMode()` composable with `verifyPin()` and `unlock()` for your own page
 - Typed module options and runtime config
 - Customizable text (title, message, button, placeholder, error)
-- Auto-detects Tailwind CSS and uses utility classes when available
 - All options overridable via environment variables
 
 ## Installation
@@ -189,15 +188,6 @@ maintenanceMode: {
   errorMessage: 'That PIN is incorrect.',
 },
 ```
-
-## Tailwind CSS
-
-The module auto-detects Tailwind CSS. No configuration needed.
-
-- **Tailwind v4** (`@tailwindcss/nuxt`): detected automatically, classes are scanned by Tailwind's file scanner
-- **Tailwind v3** (`@nuxtjs/tailwindcss`): detected automatically, the maintenance page is added to Tailwind's content paths
-
-When Tailwind is present the maintenance page uses utility classes (stone palette). When it's not, a self-contained scoped CSS version is used — no external dependencies either way.
 
 ## `useMaintenanceMode()`
 
