@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { defineNuxtModule, addServerHandler, addPlugin, addRouteMiddleware, addImports, extendPages, createResolver } from '@nuxt/kit'
 import { defu } from 'defu'
+import { defaultIpHeader } from './ip-header'
 
 export interface ModuleOptions {
   enabled: boolean
@@ -78,6 +79,12 @@ export default defineNuxtModule<ModuleOptions>({
     )
 
     addPlugin({ src: resolver.resolve('./runtime/plugins/maintenance.server'), mode: 'server' })
+
+    // Without this, serverless hosts give every visitor the same IP and so one shared PIN counter.
+    nuxt.hook('nitro:init', (nitro) => {
+      const mm = nitro.options.runtimeConfig.maintenanceMode as { ipHeader?: string, trustProxy?: boolean }
+      if (!mm.ipHeader && !mm.trustProxy) mm.ipHeader = defaultIpHeader(nitro.options.preset)
+    })
 
     // Zero-config PIN counters; an app that mounts its own `maintenance-mode` storage (KV, Redis) keeps it.
     // Nitro also imports the driver at build time in plain Node, so it needs the path with its extension.

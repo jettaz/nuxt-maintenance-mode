@@ -52,7 +52,7 @@ npx maintenance-setup
 | `allowedIPs` | `string[]` | `[]` | IPs that always bypass maintenance mode (server-only, never sent to the browser) |
 | `excludeRoutes` | `string[]` | `[]` | Routes that are never redirected, including the paths below them (`'/api/health'` also covers `/api/health/db`, not `/api/healthz`; `'/'` is only the homepage) |
 | `trustProxy` | `boolean` | `false` | Read the client IP from the rightmost `X-Forwarded-For` entry |
-| `ipHeader` | `string` | `''` | Read the client IP from this header, e.g. `'cf-connecting-ip'` (Cloudflare) or `'x-nf-client-connection-ip'` (Netlify) |
+| `ipHeader` | `string` | per host (see below) | Read the client IP from this header, e.g. `'cf-connecting-ip'` (Cloudflare) or `'x-nf-client-connection-ip'` (Netlify) |
 
 ### Client IP behind a proxy
 
@@ -63,7 +63,7 @@ Behind a proxy or CDN the socket address is the proxy's, so:
 - `allowedIPs` will not match anyone, and
 - the rate limit counts all visitors together, so one person sending wrong PINs locks everyone out.
 
-On Cloudflare Workers the module reads `cf-connecting-ip` automatically. Elsewhere, set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when exactly one proxy (nginx, a load balancer) appends the visitor's address to `X-Forwarded-For`; the module then takes the rightmost entry. With more proxies in a chain, use `ipHeader`. Don't enable either without a proxy in front of the app.
+On Cloudflare, Netlify and Vercel the module reads the host's own header automatically (`cf-connecting-ip`, `x-nf-client-connection-ip`, `x-real-ip`), chosen at build time from the Nitro preset. Elsewhere, set `ipHeader` to the header your host sets and visitors cannot forge, or `trustProxy: true` when exactly one proxy (nginx, a load balancer) appends the visitor's address to `X-Forwarded-For`; the module then takes the rightmost entry. With more proxies in a chain, use `ipHeader`. Don't enable either without a proxy in front of the app.
 
 ### Rate limit
 

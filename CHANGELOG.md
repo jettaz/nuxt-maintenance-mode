@@ -21,7 +21,7 @@
 ### Fixed
 
 - `allowedIPs` never matched IPv4 visitors on a plain Node server: the dual-stack socket reports them as `::ffff:1.2.3.4`.
-- On Cloudflare Workers without `ipHeader`, all visitors shared one PIN counter (`unknown`), so one person could lock out every admin. The module now reads `cf-connecting-ip` there.
+- On Cloudflare, Netlify and Vercel without `ipHeader`, all visitors shared one PIN counter, so one person could lock out every admin. The module now picks the host's own client-IP header from the Nitro preset at build time (`cf-connecting-ip`, `x-nf-client-connection-ip`, `x-real-ip`), unless you set `ipHeader` or `trustProxy`.
 - `trustProxy` took the leftmost `X-Forwarded-For` address, which the visitor chooses behind nginx or a load balancer that appends to the header. It now takes the rightmost.
 - The PIN rate limit counted IPv6 per full address; one connection could rotate through its /64 (or a free /48) for unlimited attempts. It now counts per /48.
 - The bypass cookie never expired on the server and survived a PIN change. It now carries a signed expiry (7 days) and is signed with the PIN, so changing the PIN revokes every cookie. Existing cookies are invalid after the upgrade; enter the PIN again.
