@@ -81,11 +81,6 @@ export default defineNuxtModule<ModuleOptions>({
 
     addPlugin({ src: resolver.resolve('./runtime/plugins/maintenance.server'), mode: 'server' })
 
-    nuxt.hook('nitro:config', (nitroConfig) => {
-      nitroConfig.plugins = nitroConfig.plugins || []
-      nitroConfig.plugins.push(resolver.resolve('./runtime/server/plugins/maintenance-html'))
-    })
-
     addRouteMiddleware({
       name: 'maintenance',
       path: resolver.resolve('./runtime/middleware/maintenance'),
@@ -107,6 +102,12 @@ export default defineNuxtModule<ModuleOptions>({
       route: '/api/_maintenance/verify',
       method: 'post',
       handler: resolver.resolve('./runtime/server/api/maintenance/verify.post'),
+    })
+
+    addServerHandler({
+      route: '/api/_maintenance/status',
+      method: 'get',
+      handler: resolver.resolve('./runtime/server/api/maintenance/status.get'),
     })
 
     let hasTailwind = hasNuxtModule('@tailwindcss/nuxt') || hasNuxtModule('@nuxtjs/tailwindcss')

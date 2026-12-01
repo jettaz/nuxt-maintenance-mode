@@ -65,16 +65,14 @@ describe('maintenance mode', async () => {
     expect(response.status).toBe(200)
   })
 
-  it('sets bypass and hint cookies with SameSite=Lax after successful PIN', async () => {
+  it('sets only a Secure, HttpOnly, SameSite=Lax bypass cookie after a correct PIN', async () => {
     const setCookies = await verifyByPin()
     const bypassCookie = setCookies.find(v => v.startsWith('maintenance_bypass='))
-    const hintCookie = setCookies.find(v => v.startsWith('maintenance_bypass_hint='))
 
-    expect(bypassCookie).toBeTruthy()
-    expect(hintCookie).toBeTruthy()
     expect(bypassCookie).toContain('HttpOnly')
+    expect(bypassCookie).toContain('Secure')
     expect(bypassCookie).toContain('SameSite=Lax')
-    expect(hintCookie).toContain('SameSite=Lax')
+    expect(setCookies.some(v => v.startsWith('maintenance_bypass_hint='))).toBe(false)
   })
 
   it('returns 503 (not 302) for non-navigation JSON requests without bypass', async () => {
@@ -111,15 +109,35 @@ describe('maintenance mode', async () => {
     expect(setCookies).toContain('maintenance_bypass_hint=;')
   })
 
-  it('injects inline redirect script into HTML for prerendered pages', async () => {
-    const response = await fetch('/maintenance', {
+  it('does not let a self-set hint cookie through', async () => {
+    const response = await fetch('/', {
       redirect: 'manual',
-      headers: navigationHeaders(),
+      headers: navigationHeaders('maintenance_bypass_hint=1'),
     })
-    expect(response.status).toBe(200)
-    const html = await response.text()
-    expect(html).toContain('location.replace')
-    expect(html).toContain('maintenance_bypass_hint')
+    expect(response.status).toBe(302)
+  })
+
+  it('status endpoint only reports bypassed for the signed cookie, never cached', async () => {
+    const status = async (cookie?: string) => {
+      const response = await fetch('/api/_maintenance/status', { headers: cookie ? { cookie } : {} })
+      expect(response.headers.get('cache-control')).toContain('no-store')
+      return (await response.json()).bypassed
+    }
+    expect(await status()).toBe(false)
+    expect(await status('maintenance_bypass_hint=1')).toBe(false)
+    expect(await status('maintenance_bypass=forged')).toBe(false)
+    expect(await status(toCookieHeader(await verifyByPin()))).toBe(true)
+  })
+
+  it('ignores a client-sent x-nitro-prerender header', async () => {
+    const page = await fetch('/', {
+      redirect: 'manual',
+      headers: { ...navigationHeaders(), 'x-nitro-prerender': '1' },
+    })
+    expect(page.status).toBe(302)
+
+    const api = await fetch('/api/example', { headers: { accept: 'application/json', 'x-nitro-prerender': '1' } })
+    expect(api.status).toBe(503)
   })
 
   it('ignores a spoofed X-Forwarded-For for allowedIPs without trustProxy', async () => {

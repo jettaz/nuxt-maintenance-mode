@@ -9,8 +9,8 @@ Nuxt module that puts your site in maintenance mode. Visitors see a maintenance 
 
 - Redirects all visitors to a maintenance page when enabled
 - PIN-based bypass — correct PIN sets a signed cookie, no login needed on next visit
-- HMAC-SHA256 signed cookies (`maintenance_bypass` and `maintenance_bypass_hint`, both `sameSite=lax`)
-- Rate limiting: max 5 PIN attempts per minute per IP
+- HMAC-SHA256 signed `httpOnly` bypass cookie (`secure`, `sameSite=lax`)
+- Rate limiting: max 5 PIN attempts per minute per IP, stored in Nitro storage (Cloudflare KV, Redis, …)
 - IP allowlist — let specific IPs through without a PIN (proxy headers only when you opt in)
 - Exclude routes from maintenance mode (e.g. health checks, webhooks)
 - Non-page requests (JSON/fetch/assets) get a `503` JSON response instead of an HTML redirect
@@ -68,16 +68,30 @@ Set `ipHeader` to the header your host sets and visitors cannot forge, or `trust
 
 ### Rate limit
 
-Max 5 wrong PINs per minute per IP. The counter lives in memory per server instance, so on serverless hosts (Netlify Functions, Vercel, Lambda) every instance counts separately. Use a PIN of at least 6 characters; the setup wizard enforces this.
+Max 5 wrong PINs per minute per IP. Use a PIN of at least 6 characters; the setup wizard enforces this.
 
-### Bypass cookies
+The counters live in the Nitro storage mount `maintenance-mode`. Without a mount that is memory per server instance, so on serverless hosts (Cloudflare Workers, Netlify Functions, Vercel, Lambda) every instance or isolate counts separately and the limit stops little. Mount shared storage with a TTL:
 
-After a correct PIN, the module sets:
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  nitro: {
+    storage: {
+      // Cloudflare Workers: bind a KV namespace as MAINTENANCE_KV in wrangler.toml
+      'maintenance-mode': { driver: 'cloudflare-kv-binding', binding: 'MAINTENANCE_KV' },
+      // or Redis: { driver: 'redis', url: process.env.REDIS_URL }
+    },
+  },
+})
+```
 
-- `maintenance_bypass`: signed access cookie (`httpOnly`, `sameSite=lax`, 7 days)
-- `maintenance_bypass_hint`: client hint cookie (`sameSite=lax`, 7 days)
+Cloudflare KV is eventually consistent, so the limit is best effort there. For a hard limit, add a Cloudflare WAF rate limiting rule on `POST /api/_maintenance/verify` (it works with or without KV).
 
-If a stale hint exists without a valid bypass cookie, the hint cookie is automatically cleared on the next server render.
+### Bypass cookie
+
+After a correct PIN, the module sets `maintenance_bypass`: a signed access cookie (`httpOnly`, `secure`, `sameSite=lax`, 7 days). Only `nuxi dev` sets it without `secure`, so a production build needs HTTPS (browsers also accept `secure` cookies on `http://localhost`).
+
+Pages and middleware only trust the `maintenance-bypassed` state, which the server sets after checking this cookie. Prerendered or cached HTML has no per-visitor state; the route middleware then asks `GET /api/_maintenance/status` once per page load. Before 1.3.1 the module also set a readable `maintenance_bypass_hint` cookie; it is now ignored and cleared. In your own page, use `useMaintenanceMode().bypassed`, not a cookie.
 
 ### Built-in public exclusions
 
@@ -218,6 +232,7 @@ Visitor → Server middleware → valid bypass cookie?
                                     ▼                                       ▼
                         Set httpOnly cookie (7 days)              Show error (max 5 tries/min)
                         bypassed state hydrated via SSR
+                        (prerendered/cached HTML: GET /api/_maintenance/status)
                         Route middleware blocks redirect loops
                         Access to site
 ```

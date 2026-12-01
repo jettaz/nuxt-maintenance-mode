@@ -16,10 +16,9 @@ const tooManyAttemptsMessage = mm.tooManyAttemptsMessage as string
 const placeholder = mm.placeholder as string
 
 const { bypassed, verifyPin, unlock } = useMaintenanceMode()
-const bypassHint = useCookie('maintenance_bypass_hint')
 
 onMounted(async () => {
-  if (bypassed.value || !!bypassHint.value) {
+  if (bypassed.value) {
     await navigateTo('/', { replace: true })
   }
 })

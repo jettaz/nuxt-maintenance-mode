@@ -5,3 +5,5 @@ dist
 playground/.nuxt
 playground/.output
 .claude
+test/fixtures/**/.data
+docs/

@@ -1,4 +1,4 @@
-import { defineNuxtRouteMiddleware, useState, useRuntimeConfig, useCookie, useRequestHeaders, abortNavigation, navigateTo } from '#imports'
+import { defineNuxtRouteMiddleware, useState, useRuntimeConfig, abortNavigation, navigateTo } from '#imports'
 
 const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
   '/_i18n',
@@ -9,20 +9,26 @@ const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
   '/favicon.ico',
 ]
 
-export default defineNuxtRouteMiddleware((to, from) => {
-  if (import.meta.server && useRequestHeaders(['x-nitro-prerender'])['x-nitro-prerender']) return
+let checkedServer = false
+
+export default defineNuxtRouteMiddleware(async (to, from) => {
+  if (import.meta.server && import.meta.prerender) return
 
   const config = useRuntimeConfig()
   const mm = config.public.maintenanceMode as Record<string, unknown>
   if (!mm.enabled) return
 
   const bypassed = useState<boolean>('maintenance-bypassed', () => false)
-  const hint = useCookie('maintenance_bypass_hint')
   const route = mm.route as string
   const excludeRoutes = (mm.excludeRoutes as string[]) || []
-  const hasBypass = bypassed.value || (!import.meta.server && !!hint.value)
 
-  if (hasBypass) {
+  // Prerendered or cached HTML carries no per-visitor state: ask the server (httpOnly cookie) once per page load.
+  if (!import.meta.server && !bypassed.value && !checkedServer) {
+    checkedServer = true
+    bypassed.value = await $fetch<{ bypassed: boolean }>('/api/_maintenance/status').then(r => r.bypassed === true, () => false)
+  }
+
+  if (bypassed.value) {
     if (to.path === route) {
       if (from?.path && from.path !== route) {
         return abortNavigation()

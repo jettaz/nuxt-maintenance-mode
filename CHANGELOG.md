@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.1 - 2026-12-01
+
+### Security
+
+- Any visitor could skip maintenance mode by sending an `x-nitro-prerender` header. Only the real prerender build skips it now (`import.meta.prerender`).
+- The client trusted the readable `maintenance_bypass_hint` cookie, which anyone can set. The route middleware and built-in pages no longer look at it; only the `maintenance-bypassed` state counts, set by the server after checking the signed cookie. For prerendered or cached HTML the middleware asks the new `GET /api/_maintenance/status` once per page load. The hint cookie is no longer set, and old ones are cleared.
+- `maintenance_bypass` is now `secure` (except in `nuxt dev`). A production build served over plain HTTP on a host other than localhost no longer keeps the bypass.
+- PIN attempts are counted in the Nitro storage mount `maintenance-mode` instead of an in-memory `Map`, so the limit holds across instances when you mount Cloudflare KV or Redis (see README). Without a mount it stays per instance, as before. A failing storage write answers `429` (fail closed).
+
+### Removed
+
+- The inline redirect script in the HTML (`render:html` plugin). The route middleware covers prerendered pages on hydration.
+
+### Upgrading
+
+- Custom maintenance pages that read `maintenance_bypass_hint` should use `useMaintenanceMode().bypassed` instead.
+
 ## 1.3.0 - 2026-10-21
 
 ### Breaking (only if you use `allowedIPs`)

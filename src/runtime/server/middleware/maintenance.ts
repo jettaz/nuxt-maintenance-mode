@@ -1,7 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
-import { defineEventHandler, getRequestURL, getRequestHeader, parseCookies, sendRedirect, setResponseHeader, setResponseStatus } from 'h3'
+import { defineEventHandler, getRequestURL, getRequestHeader, sendRedirect, setResponseHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { isAllowedIP } from '../utils/client-ip'
+import { hasValidBypass } from '../utils/bypass'
 
 const DEFAULT_PUBLIC_EXCLUDED_PREFIXES = [
   '/_i18n',
@@ -27,7 +26,8 @@ export default defineEventHandler((event) => {
     return
   }
 
-  if (getRequestHeader(event, 'x-nitro-prerender')) {
+  // Not the x-nitro-prerender header: any client can send that.
+  if (import.meta.prerender) {
     return
   }
 
@@ -41,20 +41,7 @@ export default defineEventHandler((event) => {
     return
   }
 
-  if (isAllowedIP(event)) return
-
-  const cookies = parseCookies(event)
-  const token = cookies.maintenance_bypass
-  const mmPrivate = config.maintenanceMode as Record<string, unknown>
-
-  const isValid = !!(token && mmPrivate.secret && (() => {
-    const encoder = new TextEncoder()
-    const tokenBytes = encoder.encode(token)
-    const expectedBytes = encoder.encode(createHmac('sha256', mmPrivate.secret as string).update('maintenance_bypass').digest('hex'))
-    return tokenBytes.length === expectedBytes.length && timingSafeEqual(tokenBytes, expectedBytes)
-  })())
-
-  if (isValid || url.pathname === route) return
+  if (url.pathname === route || hasValidBypass(event)) return
 
   const secFetchMode = getRequestHeader(event, 'sec-fetch-mode')
   const accept = getRequestHeader(event, 'accept') || ''
