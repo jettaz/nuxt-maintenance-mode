@@ -145,8 +145,10 @@ describe('maintenance mode', async () => {
 
   it('rejects the cookie that the old PIN-derived default secret produced', async () => {
     // Before 1.4 the default secret was sha256('maintenance:' + pin), so anyone knowing (or guessing) the PIN could mint it.
+    // Signed in today's format, so only the key decides: if the default secret were PIN-derived again, this would pass.
     const oldSecret = createHash('sha256').update('maintenance:1234').digest('hex')
-    const forged = createHmac('sha256', oldSecret).update('maintenance_bypass').digest('hex')
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600
+    const forged = `${expiresAt}.${createHmac('sha256', oldSecret).update(`maintenance_bypass:${expiresAt}:1234`).digest('hex')}`
     const response = await fetch('/', {
       redirect: 'manual',
       headers: navigationHeaders(`maintenance_bypass=${forged}`),

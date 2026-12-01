@@ -15,4 +15,8 @@ describe('maintenance mode switched off', async () => {
     expect(maintenance.status).toBe(302)
     expect(maintenance.headers.get('location')).toBe('/')
   })
+
+  it('mounts its own attempts storage when the app mounts none', async () => {
+    expect(await (await fetch('/api/storage-driver')).text()).toBe('maintenance-mode-attempts')
+  })
 })
