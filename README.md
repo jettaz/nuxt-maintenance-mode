@@ -95,6 +95,15 @@ Responses for a visitor with a bypass get `Cache-Control: private, no-store`, so
 
 Pages and middleware only trust the `maintenance-bypassed` state, which the server sets after checking this cookie. Prerendered or cached HTML has no per-visitor state; the route middleware then asks `GET /api/_maintenance/status` once per page load. Before 1.3.1 the module also set a readable `maintenance_bypass_hint` cookie; it is now ignored and cleared. In your own page, use `useMaintenanceMode().bypassed`, not a cookie.
 
+### What maintenance mode does not hide
+
+The server middleware never sees files that are served as static assets: prerendered routes and everything in `public/`. Nitro serves them before any middleware, and hosts like Cloudflare, Netlify and Vercel serve them from the CDN without calling the server. During maintenance:
+
+- prerendered pages stay readable with curl, crawlers and browsers without JavaScript; only the route middleware in the browser redirects after hydration;
+- files in `public/` stay downloadable.
+
+Don't rely on maintenance mode to hide prerendered content. `nuxi generate` (a fully static site) is not supported: there is no server to check the PIN.
+
 ### Built-in public exclusions
 
 These routes are always excluded from maintenance redirects before your custom `excludeRoutes`:

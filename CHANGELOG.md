@@ -26,7 +26,7 @@
 
 ### Removed
 
-- The inline redirect script in the HTML (`render:html` plugin). The route middleware covers prerendered pages on hydration.
+- The inline redirect script in the HTML (`render:html` plugin). The route middleware redirects on prerendered pages after hydration. Prerendered pages and `public/` were never protected by the server; the README now says so, and that `nuxi generate` is not supported.
 
 ### Upgrading
 
