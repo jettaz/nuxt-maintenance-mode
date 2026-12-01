@@ -28,7 +28,12 @@ export default defineEventHandler((event) => {
     return
   }
 
-  if (url.pathname === route || hasValidBypass(event)) return
+  if (url.pathname === route) return
+  if (hasValidBypass(event)) {
+    // An admin's page must not land in a shared (CDN) cache and reach the public during maintenance.
+    setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    return
+  }
 
   const secFetchMode = getRequestHeader(event, 'sec-fetch-mode')
   const accept = getRequestHeader(event, 'accept') || ''

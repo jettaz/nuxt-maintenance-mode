@@ -64,6 +64,7 @@ describe('maintenance mode', async () => {
       headers: navigationHeaders(cookieHeader),
     })
     expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 
   it('sets only a Secure, HttpOnly, SameSite=Lax bypass cookie after a correct PIN', async () => {
