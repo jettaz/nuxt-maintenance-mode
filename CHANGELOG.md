@@ -24,6 +24,10 @@
 - `excludeRoutes` matched any path starting with the same characters: `'/'` opened the whole site and `'/api/health'` also `/api/healthz-admin`. Routes now match whole path segments. The built-in `/__nuxt` exclusion is narrowed to `/__nuxt_error`, so `/__nuxt_island` (server components) is no longer open.
 - Pages served to a visitor with a bypass had no `Cache-Control`, so a CDN could cache an admin's page and serve it to everyone. They now get `private, no-store`.
 
+### Docs
+
+- Cloudflare needs the `nodejs_compat` flag; without it every PIN check fails with a 500.
+
 ### Removed
 
 - The inline redirect script in the HTML (`render:html` plugin). The route middleware redirects on prerendered pages after hydration. Prerendered pages and `public/` were never protected by the server; the README now says so, and that `nuxi generate` is not supported.

@@ -28,6 +28,8 @@ Nuxt module that puts your site in maintenance mode. Visitors see a maintenance 
 npm install @jettaz/nuxt-maintenance-mode
 ```
 
+The module signs cookies with `node:crypto`. On Cloudflare Workers or Pages, enable `compatibility_flags = ["nodejs_compat"]`; without it every PIN check fails with a 500. Edge runtimes without Node APIs (such as `vercel-edge`) are not supported.
+
 The setup wizard starts automatically. It updates `nuxt.config.ts` and creates a `.env` with a PIN and HMAC secret.
 
 To run the wizard manually at any time:
