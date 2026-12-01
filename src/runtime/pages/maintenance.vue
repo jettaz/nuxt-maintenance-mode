@@ -15,13 +15,7 @@ const errorMessage = mm.errorMessage as string
 const tooManyAttemptsMessage = mm.tooManyAttemptsMessage as string
 const placeholder = mm.placeholder as string
 
-const { bypassed, verifyPin, unlock } = useMaintenanceMode()
-
-onMounted(async () => {
-  if (bypassed.value) {
-    await navigateTo('/', { replace: true })
-  }
-})
+const { verifyPin, unlock } = useMaintenanceMode()
 
 const pin = ref('')
 const error = ref('')

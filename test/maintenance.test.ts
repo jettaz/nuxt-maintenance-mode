@@ -67,6 +67,15 @@ describe('maintenance mode', async () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 
+  it('sends a visitor with a bypass from the maintenance page to the homepage', async () => {
+    const response = await fetch('/maintenance', {
+      redirect: 'manual',
+      headers: navigationHeaders(toCookieHeader(await verifyByPin())),
+    })
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe('/')
+  })
+
   it('sets only a Secure, HttpOnly, SameSite=Lax bypass cookie after a correct PIN', async () => {
     const setCookies = await verifyByPin()
     const bypassCookie = setCookies.find(v => v.startsWith('maintenance_bypass='))
